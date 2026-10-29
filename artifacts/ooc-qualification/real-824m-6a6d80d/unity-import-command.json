@@ -1,0 +1,13 @@
+{
+    "at": "2026-10-29T14:24:31.0831219Z",
+    "phase": "complete",
+    "asset": "Assets/OocQualification/spark-ooc-824m-6a6d80d.rad",
+    "unity": "6000.5.8f1",
+    "graphics": "Direct3D12",
+    "coordinates": "RDF",
+    "error": "",
+    "seconds": 688.802374100007,
+    "nodes": 1161314333,
+    "chunks": 17721,
+    "maxSh": 0
+}

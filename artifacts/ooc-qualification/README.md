@@ -42,6 +42,13 @@ transfer. `real-824m-6a6d80d/` contains native, harness, transfer and payload-pa
 receipts. All 413 subtrees and the 2,952 chunks common to the stopped `f4c4b08`
 attempt matched exactly. That comparison was taken before the replacement run
 finished, as recorded in the parity receipt.
+The full 1.161B-node result imported into the existing Unity consumer in 682.34 s
+and rendered in three inspected views through Unity MCP. A helper-triggered
+repeat import also passed; the helper has been corrected to avoid repeating an
+import already performed by MCP's refresh. `unity-review.json` records the
+scope, camera settings and scene restoration. The distant view continued
+refining between samples, so it does not establish fully settled residency.
+The consumer source/configuration fingerprint remained unchanged.
 
 The 226.7M harness measured 1,076.86 s including process overhead and independent
 validation. This is **not a matched speedup result**. Its coordinator peak commit
@@ -87,11 +94,11 @@ Linux benchmarks have not been qualified.
 
 ## Outstanding campaign gates
 
-The replacement 824M conversion and independent validation have completed. Its
-full Unity import is running. The synthetic one-billion input has been generated
-and its conversion is running. Complete capacity-run Unity imports and
-representative streaming/render checks, and all six matched timing runs remain
-separate gates.
+The replacement 824M conversion, independent validation, complete Unity import
+and representative render checks have completed. The synthetic one-billion
+input has been generated and its conversion is running. Its complete Unity
+import and representative streaming/render checks, and all six matched timing
+runs remain separate gates.
 Final receipts will supersede this status as those stages complete. A synthetic
 one-billion result is capacity evidence only; real-scene one-billion quality
 qualification remains outstanding even after it passes.

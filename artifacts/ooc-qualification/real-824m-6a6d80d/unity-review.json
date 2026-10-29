@@ -1,0 +1,62 @@
+{
+  "producer_commit": "6a6d80d65f632c094fa8a889a588b06896d78539",
+  "rad_sha256": "59ebe6b1c7eacc4c0520c722da1d3f4ded7ef9477cd53a1d0a98bbdd48907b1a",
+  "classification": "Largest available real-input capacity qualification; 824M input, 1.161B final hierarchy nodes",
+  "consumer": {
+    "project": "E:/UnityProjects/gsplat-unity-playground-2",
+    "unity": "6000.5.8f1",
+    "package_commit": "5c9d76c6a436ba94fba62aa10058b889c5b921ff",
+    "package_has_preexisting_uncommitted_changes": true,
+    "source_fingerprint": "bdd4e513b7ff454ca980294003d508bc072d3436c29d50362dfd8da5954a8e2d",
+    "fingerprint_unchanged_from_preliminary_review": true,
+    "graphics_api": "Direct3D12",
+    "source_coordinates": "RDF",
+    "asset": "Assets/OocQualification/spark-ooc-824m-6a6d80d.rad",
+    "asset_guid": "6458db2ec1b14c558612842cc39ca5ec"
+  },
+  "import": {
+    "complete": true,
+    "total_nodes": 1161314333,
+    "chunks": 17721,
+    "max_sh": 0,
+    "first_full_import_seconds_from_editor_log": 682.339,
+    "repeated_full_import_seconds_from_editor_log": 688.662,
+    "timing_note": "MCP refreshed the new asset before executing the helper. The old helper then forced a second full import. Both imports returned the same import result ID. The corrected helper no longer forces a repeat; command duration is not treated as total import time.",
+    "command_receipt": "unity-import-command.json",
+    "editor_log_excerpt": "unity-import-log.txt",
+    "console_errors_or_exceptions_after_review": 0
+  },
+  "render": {
+    "control": "Unity MCP; temporary Play Mode changes",
+    "capture_method": "1280x720 ARGB32 camera RenderTexture; RGB24 ReadPixels after Play-mode streaming",
+    "fov_degrees": 60,
+    "near_clip": 0.3,
+    "far_clip": 10000,
+    "requested_sh_degree": 1,
+    "asset_max_sh_degree": 0,
+    "max_resident_pages": 1024,
+    "max_selected_capacity": 15000001,
+    "pixel_threshold": 1.5,
+    "debug_color": "Off",
+    "views": [
+      {"name": "near", "position": [-302.8, 1012.2, -870.4], "euler": [22.5, 0, 0], "frame": 1909},
+      {"name": "overview", "position": [-314, 4000, -4000], "euler": [39, 0, 0], "frame": 3763},
+      {"name": "west", "position": [-1750, 1250, -1300], "euler": [40, 0, 0], "frame": 6827},
+      {"name": "west-stability", "position": [-1750, 1250, -1300], "euler": [40, 0, 0], "frame": 10237}
+    ],
+    "captures": "captures/",
+    "temporal_metrics": "visual-stability.json",
+    "assessment": "Visible detailed geometry in the near view, complete-area overview and distant western region after camera movement. No Unity errors or exceptions were reported. The western view continued changing between samples (mean absolute RGB8 difference 0.3382, 11.46 percent changed pixels); settled residency is not established.",
+    "scope": "Representative Windows desktop rendering and streaming only. No matched 824M baseline, private residency counters, all-page residency proof, GPU timing or headset/compositor qualification. The separate 226M frozen views provide the quality comparison."
+  },
+  "restoration": {
+    "play_mode_exited": true,
+    "scene": "Assets/Scenes/Balloon-rad.unity",
+    "scene_dirty": false,
+    "original_asset_guid": "125199633812f454d8738a7b7061c49c",
+    "camera_position": [-302.8, 1012.2, -870.4],
+    "camera_euler": [22.5, 0, 0],
+    "temporary_render_target_released": true,
+    "importer_or_renderer_code_changed": false
+  }
+}

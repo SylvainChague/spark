@@ -1,0 +1,12 @@
+{
+  "scope": "Temporal stability of one fixed capacity view; not a baseline quality comparison",
+  "mean_absolute_rgb8": 0.3381890190972222,
+  "max_absolute_rgb8": 94,
+  "changed_pixel_fraction": 0.11462239583333333,
+  "captures": {
+    "real-824m-near.png": "069905884622ef78c9977163c911ae62dba78a5f19189f615f75df6c2255c898",
+    "real-824m-overview.png": "87df4abe792ea79e51173cf8e52c3ee602c52a363df85b3f15a4d131e045cae9",
+    "real-824m-west-stability.png": "d7ca417cf871b23c8aae8f2bfa392ba1b756d35c51d71cfcd182edd3e4eee4b5",
+    "real-824m-west.png": "121008cdc8d36a39bed7db376ab0f6f2ae1b50672c56ae42b70de520f4dd12d5"
+  }
+}
