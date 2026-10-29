@@ -1,0 +1,17 @@
+{
+  "left_manifest": "artifacts\\ooc-qualification\\pilot-703f602\\receipt.json",
+  "right_manifest": "artifacts\\ooc-qualification\\pilot-6a6d80d\\receipt.json",
+  "left_manifest_sha256": "ffb10686fa73c96b4c36f4a1dff7142aced1a7f5a93f470a1918faa0d19c3de1",
+  "right_manifest_sha256": "0c2813a3c5b3ea28e38b36d078451a0955367682f7bd05c0f431986760f33ed0",
+  "source_sha256": "810a12d73b9114fed131faa1b9a9a55998acc244e5022b066658de1f43bbb89d",
+  "left_producer": "086f73cc2050cb5e3a95a6177a2c1bb3a110beba4bb0566384507aa889cd92f8",
+  "right_producer": "a436936ce3a2097b4f3a421a1b2247070e4e41d86fcbb184ba6f7e894791a0a8",
+  "identical_subtrees": 5,
+  "identical_committed_chunks": 44,
+  "identical_canonical_records": true,
+  "identical_partitions": true,
+  "identical_global_profile": true,
+  "left_complete": true,
+  "right_complete": true,
+  "scope": "Committed payload parity only; independent full validation and consumer qualification remain separate"
+}
