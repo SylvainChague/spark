@@ -1,0 +1,33 @@
+{
+    "at":  "2026-10-29T13:02:25.0477321Z",
+    "candidate_sha256":  "892145c51e656b672749e8b342c4881451a7e4cfec6856bb6bcca92f460baa35",
+    "seconds":  8.1715511,
+    "validation":  {
+                       "count":  2837818,
+                       "leaves":  2000000,
+                       "bytes":  63238840,
+                       "sha256":  "09bc27fc5979f2578dcac64f42a231d3df431f5b60b0e72f0c2f7cc4c1c33a5e"
+                   },
+    "timings":  {
+                    "assemble":  0.0000547,
+                    "bucket-1":  4.4086984000000005,
+                    "bucket-2":  4.2704926,
+                    "bucket-3":  4.5533572,
+                    "bucket-4":  4.8086943,
+                    "bucket-5":  0.0048843,
+                    "coordinator_session":  8.0642152,
+                    "encode":  0.9594434,
+                    "hierarchy_wall":  4.9674405,
+                    "ingest":  0.5065402,
+                    "partition":  0.4853712,
+                    "profile":  0.2969163,
+                    "validate":  0.6928885
+                },
+    "coordinator_memory":  {
+                               "limit_kind":  "Windows committed process bytes",
+                               "limit_bytes":  4294967296,
+                               "peak_kind":  "Windows peak process commit bytes (PeakPagefileUsage)",
+                               "peak_bytes":  203239424
+                           },
+    "output_matches_prior_pilot":  true
+}

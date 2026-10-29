@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qualify import now, save, sha256
 
@@ -48,6 +49,14 @@ def main():
         done = root / f"campaign-{name}.complete.json"
         if done.exists():
             continue
+        if name == "matched-226m" and config.get("matched_gate"):
+            gate = root / config["matched_gate"]
+            assert gate.parent.resolve() == root, "Matched gate must be in the campaign directory"
+            while not gate.exists():
+                save(root / "campaign-status.json", {"at": now(), "phase": "awaiting-matched-readiness", "gate": str(gate)})
+                time.sleep(10)
+            readiness = json.loads(gate.read_text())
+            assert readiness["ready"] is True and readiness["candidate_sha256"] == config["candidate_sha256"], "Matched gate identity differs"
         if command is None:
             receipt = json.loads(synthetic_path.with_suffix(".construction.json").read_text())
             assert receipt["synthetic"] and receipt["input_count"] == 1_000_000_000

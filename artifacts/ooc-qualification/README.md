@@ -7,24 +7,27 @@ are stored here. No stock converter was replaced.
 
 ## Candidate identity
 
-The final candidate was built from `f4c4b08` without default features or test
+The current candidate was built from `6a6d80d` without default features or test
 hooks. Its Windows executable SHA-256 is
-`a52ac7001d365fc52addc1ac0a6cb6f3170d5c598da4bb833d03f3db1b20d3be`.
+`892145c51e656b672749e8b342c4881451a7e4cfec6856bb6bcca92f460baa35`.
 The preserved stock executable is `C:\Tools\build-lod.exe` on station 17, SHA-256
 `8295710a3bdd333de332650c91e56eb60050e09b9640882a8fd08cd07ae37ff5`.
 
-The final campaign uses `campaign-f4c4b08.json`, with remote root
-`E:\SparkOocQualification\20261029-f4c4b08`. It runs the 824,354,910-input real
+The current campaign uses `campaign-6a6d80d.json`, with remote root
+`E:\SparkOocQualification\20261029-6a6d80d`. It runs the 824,354,910-input real
 model, synthetic one-billion input, then three alternating 226.7M matched pairs
 in order B,C,C,B,B,C. Every measured conversion includes the same independent
 complete validation. Input staging and hashing occur before the measurement.
 Cache state is uncontrolled and recorded; there is no cache-flush claim.
+The matched stage waits for `matched-ready.json` so capacity-output transfers
+and consumer checks can finish before timed baseline/candidate work begins.
 
 ## Completed preliminary evidence
 
 | Run | Input / retained leaves | Final nodes | Conversion incl. internal validation | Independent validation |
 | --- | ---: | ---: | ---: | ---: |
 | 2M pilot (`703f602`) | 2,000,000 / 2,000,000 | 2,837,818 | 8.35 s | Separate full Unity import passed |
+| 2M pilot (`6a6d80d`) | 2,000,000 / 2,000,000 | 2,837,818 | 8.06 s | Complete validation passed; RAD bytes identical to prior pilot |
 | 226.7M (`41a0f88`) | 226,745,462 / 226,743,636 | 319,615,122 | 999.42 s | 76.20 s |
 
 The 226.7M harness measured 1,076.86 s including process overhead and independent
@@ -50,9 +53,19 @@ The preliminary campaign was stopped after its first completed conversion so
 the final recovery/preflight fixes could be qualified. `campaign-bab4651.json`
 records an intermediate prepared configuration that was not launched.
 
+The `f4c4b08` 824M attempt exposed unbuffered checkpoint JSON writes. At an
+intentional stop, its coordinator had issued 573,684,287 write operations;
+all 413 subtrees and 2,952 output chunks were committed. The entire remote job
+and old binary remain available for recovery. `stopped-f4c4b08.json` records
+the interruption, which is excluded from completed conversion timing results.
+`6a6d80d` adds a bounded 1 MiB JSON write buffer and propagates flush errors
+before the existing file sync and atomic commit. Checkpoint bytes and output
+semantics are unchanged. Large qualification restarted in a fresh directory;
+the old producer's manifest was not rewritten to bypass build-identity checks.
+
 ## Implementation checks
 
-The Windows CPU workspace test run passed 37 tests (including fault injection,
+The Windows CPU workspace test run passed 39 tests (including fault injection,
 resource guards, bounded encoding, graph coverage, property-codec/profile
 parity, worker-count parity and interrupted resume). The CPU release build,
 Linux cross-target check and existing WASM release build passed. Native CI is
@@ -61,7 +74,7 @@ Linux benchmarks have not been qualified.
 
 ## Outstanding campaign gates
 
-At this receipt's initial creation, the final 824M conversion was running.
+At this receipt's latest update, the replacement 824M conversion was starting.
 Final 824M and synthetic-1B conversions, complete Unity imports and representative
 streaming/render checks, and all six matched timing runs remain separate gates.
 Final receipts will supersede this status as those stages complete. A synthetic

@@ -54,6 +54,11 @@ class Counters(ctypes.Structure):
         ["peak_ws", "ws", "peak_paged", "paged", "peak_nonpaged", "nonpaged", "commit", "peak_commit", "private"]]
 
 
+class IoCounters(ctypes.Structure):
+    _fields_ = [(key, ctypes.c_ulonglong) for key in
+        ["read_operations", "write_operations", "other_operations", "read_bytes", "write_bytes", "other_bytes"]]
+
+
 def run(command, folder, status, phase):
     started = time.perf_counter()
     peak_ws = peak_commit = 0
@@ -85,8 +90,15 @@ def run(command, folder, status, phase):
                 except subprocess.TimeoutExpired:
                     process.kill(); process.wait()
             raise
-    return {"seconds": time.perf_counter() - started, "peak_commit_bytes_sampled": peak_commit,
-            "peak_working_set_bytes_sampled": peak_ws, "measurement_scope": "converter process; candidate workers measured in its manifest"}
+    result = {"seconds": time.perf_counter() - started, "peak_commit_bytes_sampled": peak_commit,
+              "peak_working_set_bytes_sampled": peak_ws, "measurement_scope": "converter process; candidate workers measured in its manifest"}
+    if os.name == "nt":
+        io = IoCounters()
+        function = ctypes.windll.kernel32.GetProcessIoCounters
+        function.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        if function(int(process._handle), ctypes.byref(io)):
+            result["io_counters"] = {key: getattr(io, key) for key, _ in io._fields_}
+    return result
 
 
 def main():

@@ -1,0 +1,14 @@
+﻿{
+    "at":  "2026-10-29T12:59:33.7459585Z",
+    "reason":  "Intentional stop to replace unbuffered checkpoint JSON writes after detecting hundreds of millions of write calls. Preserve this entire attempt; exclude it from completed qualification timings.",
+    "processId":  27556,
+    "command":  "E:\\SparkOocQualification\\20261029-f4c4b08\\build-lod-ooc-f4c4b08.exe --out-of-core E:\\SparkOocQualification\\20261029-f4c4b08\\real-824m\\01-candidate\\input.ply --output=E:\\SparkOocQualification\\20261029-f4c4b08\\real-824m\\01-candidate\\input-lod.rad --job-dir=E:\\SparkOocQualification\\20261029-f4c4b08\\real-824m\\01-candidate\\job --memory-gib=64 --workers=8 --bucket-splats=2000000 --max-sh=0",
+    "completedBuckets":  413,
+    "committedChunks":  2952,
+    "readOperations":  1462923,
+    "writeOperations":  573684287,
+    "otherOperations":  82762383,
+    "readBytes":  343688082373,
+    "writeBytes":  84033784982,
+    "producer":  "52cb80828500d4c7dc3ce6b4e93b55c6672e4b1cb3b2c129e6549dd1fb908739"
+}

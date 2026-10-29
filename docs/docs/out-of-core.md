@@ -136,6 +136,11 @@ converter has no Python dependency.
 real-model, synthetic-billion and matched-performance conversion campaign.
 It never runs two conversion measurements together. A failed step stops the
 sequence and retains its evidence; no incomplete run is counted as a timing.
+An optional `matched_gate` filename in the campaign configuration holds the
+matched stage until the coordinator writes a JSON receipt containing
+`ready: true` and the matching `candidate_sha256`. Use it to finish capacity
+transfers and consumer checks before measured runs. Windows harness receipts
+also record process I/O counters when the OS exposes them after exit.
 
 Release qualification additionally needs complete Unity imports, frozen matched
 near/detail/overview/boundary views, and representative residency/streaming
