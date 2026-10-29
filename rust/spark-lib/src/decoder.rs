@@ -127,6 +127,13 @@ pub trait SplatReceiver: 'static {
 
     fn set_batch(&mut self, base: usize, count: usize, batch: &SplatProps);
 
+    /// Fallible batch delivery for streaming receivers. Existing receivers keep
+    /// their original behavior through this default implementation.
+    fn try_set_batch(&mut self, base: usize, count: usize, batch: &SplatProps) -> anyhow::Result<()> {
+        self.set_batch(base, count, batch);
+        Ok(())
+    }
+
     fn set_center(&mut self, base: usize, count: usize, center: &[f32]);
     fn set_opacity(&mut self, base: usize, count: usize, opacity: &[f32]);
     fn set_rgb(&mut self, base: usize, count: usize, rgb: &[f32]);

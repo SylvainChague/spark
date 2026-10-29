@@ -11,6 +11,8 @@ pub mod quick_lod;
 pub mod tiny_lod;
 #[cfg(feature = "bhatt_lod")]
 pub mod bhatt_lod;
+#[cfg(all(feature = "bhatt_lod", feature = "gsplat"))]
+pub mod bhatt_lod_checked;
 #[cfg(feature = "ply")]
 pub mod ply;
 #[cfg(feature = "spz")]
@@ -23,6 +25,8 @@ pub mod ksplat;
 pub mod sogs;
 #[cfg(feature = "rad")]
 pub mod rad;
+#[cfg(all(feature = "rad", feature = "gsplat"))]
+pub mod rad_profile;
 pub mod decoder;
 pub mod splat_encode;
 pub mod ordering;

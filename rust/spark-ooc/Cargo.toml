@@ -1,0 +1,33 @@
+[package]
+name = "spark-ooc"
+version = "0.1.0"
+rust-version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+half.workspace = true
+glam.workspace = true
+smallvec.workspace = true
+ordered-float.workspace = true
+flate2.workspace = true
+spark-lib = { path = "../spark-lib", default-features = false, features = ["ply", "rad", "gsplat", "bhatt_lod"] }
+sha2 = "0.10.9"
+fs2 = "0.4.3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_ProcessStatus", "Win32_System_IO", "Win32_System_SystemInformation", "Win32_Storage_FileSystem"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[build-dependencies]
+sha2 = "0.10.9"
+
+[lints]
+workspace = true

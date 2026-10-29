@@ -135,7 +135,7 @@ impl<T: SplatReceiver> PlyDecoder<T> {
                 state.out_quat.splice(i4..i4+4, [0.0, 0.0, 0.0, 1.0]);
             }
 
-            self.splats.set_batch(state.next_splat, count, &SplatProps {
+            self.splats.try_set_batch(state.next_splat, count, &SplatProps {
                 center: &state.out_center[..count * 3],
                 opacity: &state.out_opacity[..count],
                 rgb: &state.out_rgb[..count * 3],
@@ -145,7 +145,7 @@ impl<T: SplatReceiver> PlyDecoder<T> {
                 sh2: &Vec::new(),
                 sh3: &Vec::new(),
                 ..Default::default()
-            });
+            })?;
 
             state.next_splat += count;
             offset += count * state.record_size;
@@ -210,7 +210,7 @@ impl<T: SplatReceiver> PlyDecoder<T> {
                 }
             }
 
-            self.splats.set_batch(state.next_splat, count, &SplatProps {
+            self.splats.try_set_batch(state.next_splat, count, &SplatProps {
                 center: &state.out_center[..count * 3],
                 opacity: &state.out_opacity[..count],
                 rgb: &state.out_rgb[..count * 3],
@@ -220,7 +220,7 @@ impl<T: SplatReceiver> PlyDecoder<T> {
                 sh2: &state.out_sh2[..(if state.max_sh_degree >= 2 { count * 15 } else { 0 })],
                 sh3: &state.out_sh3[..(if state.max_sh_degree >= 3 { count * 21 } else { 0 })],
                 ..Default::default()
-            });
+            })?;
 
             state.next_splat += count;
             offset += count * state.record_size;

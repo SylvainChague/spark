@@ -16,6 +16,14 @@ use crate::splat_encode::{self, decode_scale8, encode_scale8_zero};
 pub const RAD_MAGIC: u32 = 0x30444152; // 'RAD0'
 pub const RAD_CHUNK_MAGIC: u32 = 0x43444152; // 'RADC'
 
+/// Reusable scratch for a single RAD chunk; it never grows with asset size.
+#[derive(Default)]
+pub struct RadChunkBuffers {
+    floats: Vec<f32>,
+    counts: Vec<u16>,
+    starts: Vec<usize>,
+}
+
 const GZ_LEVEL: u32 = 6;
 
 fn compress_to_vec(bytes: &[u8]) -> Vec<u8> {
@@ -847,8 +855,31 @@ impl<T: SplatGetter> RadEncoder<T> {
         (meta, compress_to_vec(&bytes))
     }
 
+    /// Encodes a bounded local window with its final global node base. The
+    /// caller must resolve the asset-wide encoding before calling this method.
+    pub fn encode_chunk_at(
+        &mut self, base: usize, count: usize, global_base: u64, scratch: &mut RadChunkBuffers,
+    ) -> anyhow::Result<Vec<u8>> {
+        anyhow::ensure!(count > 0 && count <= 65536, "RAD chunk count must be 1..65536");
+        anyhow::ensure!(base.checked_add(count).is_some_and(|end| end <= self.getter.num_splats()), "RAD chunk window exceeds getter");
+        anyhow::ensure!(self.sh_clusters.is_none(), "bounded chunk encoding does not support clustered SH");
+        anyhow::ensure!(self.center_encoding != RadCenterEncoding::Auto && self.alpha_encoding != RadAlphaEncoding::Auto
+            && self.rgb_encoding != RadRgbEncoding::Auto && self.scales_encoding != RadScalesEncoding::Auto
+            && self.orientation_encoding != RadOrientationEncoding::Auto && self.sh_encoding != RadShEncoding::Auto,
+            "resolve the asset-wide RAD profile before encoding chunks");
+        let encoding = self.encoding.clone().or_else(|| self.getter.get_encoding()).unwrap_or_default();
+        self.encode_chunk_with_base(base, count, global_base, &encoding, &mut scratch.floats, &mut scratch.counts, &mut scratch.starts)
+    }
+
     fn encode_chunk(
         &mut self, base: usize, count: usize, encoding: &SplatEncoding,
+        buffer: &mut Vec<f32>, buffer_u16: &mut Vec<u16>, buffer_usize: &mut Vec<usize>,
+    ) -> anyhow::Result<Vec<u8>> {
+        self.encode_chunk_with_base(base, count, base as u64, encoding, buffer, buffer_u16, buffer_usize)
+    }
+
+    fn encode_chunk_with_base(
+        &mut self, base: usize, count: usize, global_base: u64, encoding: &SplatEncoding,
         buffer: &mut Vec<f32>, buffer_u16: &mut Vec<u16>, buffer_usize: &mut Vec<usize>,
     ) -> anyhow::Result<Vec<u8>> {
         let max_sh = self.getter.max_sh_degree().min(self.max_sh);
@@ -904,7 +935,7 @@ impl<T: SplatGetter> RadEncoder<T> {
 
         let mut meta = RadChunkMeta {
             version: 1,
-            base: base as u64,
+            base: global_base,
             count: count as u64,
             payload_bytes,
             max_sh: Some(self.getter.max_sh_degree().min(self.max_sh)),
