@@ -25,6 +25,8 @@ def main():
     assert sha256(Path(config["baseline"])) == config["baseline_sha256"], "Baseline changed"
     steps = []
     for item in config["real_inputs"]:
+        if item.get("matched_only", False):
+            continue
         steps.append((item["name"], [sys.executable, "-B", str(scripts / "qualify.py"),
             "--source", item["path"], "--source-sha256", item["sha256"],
             "--candidate", str(candidate), "--work", str(root / item["name"]),

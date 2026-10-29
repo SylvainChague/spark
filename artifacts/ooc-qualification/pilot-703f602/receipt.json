@@ -1,0 +1,1358 @@
+{
+  "version": 1,
+  "producer": "086f73cc2050cb5e3a95a6177a2c1bb3a110beba4bb0566384507aa889cd92f8",
+  "source": {
+    "path": "\\\\?\\E:\\SparkOocQualification\\20261029-703f602\\pilot\\prefix.ply",
+    "bytes": 208000846,
+    "input_count": 2000000,
+    "input_sh": 1,
+    "output_sh": 1,
+    "sha256": "810a12d73b9114fed131faa1b9a9a55998acc244e5022b066658de1f43bbb89d"
+  },
+  "output": "\\\\?\\E:\\SparkOocQualification\\20261029-703f602\\pilot\\prefix.rad",
+  "temporary_output": "\\\\?\\E:\\SparkOocQualification\\20261029-703f602\\pilot\\prefix.rad.spark-ooc.partial",
+  "bucket_splats": 500000,
+  "canonical": {
+    "path": "canonical.records",
+    "bytes": 132000000,
+    "sha256": "d66cbbe6ad49fdde2d6a4f93b11adde5465e134122844d073e8d31c3e963ce74",
+    "count": 2000000,
+    "bounds": {
+      "min": [
+        -904.7705,
+        -996.74023,
+        -861.81946
+      ],
+      "max": [
+        -602.2722,
+        -933.7154,
+        -560.2543
+      ]
+    }
+  },
+  "buckets": [
+    {
+      "id": 1,
+      "path": "partitions/part-00000000.records",
+      "spans": [
+        {
+          "first": 0,
+          "count": 499999
+        }
+      ],
+      "count": 499999,
+      "sha256": "bb2b10b913d7b5e8ea5d71c8057cbd87c31dd818de2fc25fe89ff3c5e8ebe5fd",
+      "bounds": {
+        "min": [
+          -904.7705,
+          -996.74023,
+          -861.81915
+        ],
+        "max": [
+          -802.428,
+          -965.4742,
+          -810.0634
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "path": "partitions/part-00000000.records",
+      "spans": [
+        {
+          "first": 499999,
+          "count": 499998
+        }
+      ],
+      "count": 499998,
+      "sha256": "04a4231d64cf26e870cd94e1c06ec0916ccfd21b725b5d1295a391463fd9ec02",
+      "bounds": {
+        "min": [
+          -904.7703,
+          -985.69006,
+          -861.8194
+        ],
+        "max": [
+          -681.01404,
+          -965.22784,
+          -725.61304
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "path": "partitions/part-00000000.records",
+      "spans": [
+        {
+          "first": 999997,
+          "count": 499997
+        }
+      ],
+      "count": 499997,
+      "sha256": "bcb294d16a96524b47f3625a69e2064e08f77ef8d4923574f8316e835c4c85c5",
+      "bounds": {
+        "min": [
+          -904.7703,
+          -978.672,
+          -861.81946
+        ],
+        "max": [
+          -602.2739,
+          -942.30646,
+          -713.34686
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "path": "partitions/part-00000000.records",
+      "spans": [
+        {
+          "first": 1499994,
+          "count": 500000
+        }
+      ],
+      "count": 500000,
+      "sha256": "2f1db2ad2d66f46f0c632945b48114c943f6a6815a5dc4026e23f0b8cf5d531c",
+      "bounds": {
+        "min": [
+          -904.77045,
+          -967.799,
+          -861.8194
+        ],
+        "max": [
+          -602.2722,
+          -933.7154,
+          -560.2543
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "path": "partitions/part-00000000.records",
+      "spans": [
+        {
+          "first": 1999994,
+          "count": 6
+        }
+      ],
+      "count": 6,
+      "sha256": "4472dfbc75bafe4c56c70930b0f7ea28478a9a30b77a2e8def54c3631eb2d7a9",
+      "bounds": {
+        "min": [
+          -620.35187,
+          -956.9674,
+          -635.5287
+        ],
+        "max": [
+          -602.77185,
+          -947.8725,
+          -579.4951
+        ]
+      }
+    }
+  ],
+  "next_bucket": 6,
+  "artifacts": [
+    {
+      "path": "canonical.records",
+      "bytes": 132000000,
+      "sha256": "d66cbbe6ad49fdde2d6a4f93b11adde5465e134122844d073e8d31c3e963ce74",
+      "count": 2000000,
+      "bounds": {
+        "min": [
+          -904.7705,
+          -996.74023,
+          -861.81946
+        ],
+        "max": [
+          -602.2722,
+          -933.7154,
+          -560.2543
+        ]
+      }
+    },
+    {
+      "path": "partitions/part-00000000.records",
+      "bytes": 132000000,
+      "sha256": "d89ebf4b9eecb24df765940a2d374653a7e8e8ed1a9ea94c9f2659ca1f5f0032",
+      "count": 2000000,
+      "bounds": {
+        "min": [
+          -904.7705,
+          -996.74023,
+          -861.81946
+        ],
+        "max": [
+          -602.2722,
+          -933.7154,
+          -560.2543
+        ]
+      }
+    }
+  ],
+  "subtrees": {
+    "1": {
+      "bucket": 1,
+      "input_sha256": "bb2b10b913d7b5e8ea5d71c8057cbd87c31dd818de2fc25fe89ff3c5e8ebe5fd",
+      "artifact": {
+        "path": "subtrees/bucket-00000001.records",
+        "bytes": 46647546,
+        "sha256": "257f3c8799cf08c383a6cddcaacac9110a0d1adfc3cfc5c17434a2284a0402c2",
+        "count": 706781,
+        "bounds": {
+          "min": [
+            -904.7705,
+            -996.74023,
+            -861.81915
+          ],
+          "max": [
+            -802.428,
+            -965.4742,
+            -810.0634
+          ]
+        }
+      },
+      "levels": [
+        {
+          "first": 0,
+          "count": 1
+        },
+        {
+          "first": 1,
+          "count": 3
+        },
+        {
+          "first": 4,
+          "count": 15
+        },
+        {
+          "first": 19,
+          "count": 55
+        },
+        {
+          "first": 74,
+          "count": 245
+        },
+        {
+          "first": 319,
+          "count": 1018
+        },
+        {
+          "first": 1337,
+          "count": 3371
+        },
+        {
+          "first": 4708,
+          "count": 9294
+        },
+        {
+          "first": 14002,
+          "count": 21813
+        },
+        {
+          "first": 35815,
+          "count": 43198
+        },
+        {
+          "first": 79013,
+          "count": 73623
+        },
+        {
+          "first": 152636,
+          "count": 106681
+        },
+        {
+          "first": 259317,
+          "count": 129483
+        },
+        {
+          "first": 388800,
+          "count": 127745
+        },
+        {
+          "first": 516545,
+          "count": 98390
+        },
+        {
+          "first": 614935,
+          "count": 57222
+        },
+        {
+          "first": 672157,
+          "count": 24547
+        },
+        {
+          "first": 696704,
+          "count": 7761
+        },
+        {
+          "first": 704465,
+          "count": 1880
+        },
+        {
+          "first": 706345,
+          "count": 383
+        },
+        {
+          "first": 706728,
+          "count": 40
+        },
+        {
+          "first": 706768,
+          "count": 13
+        }
+      ],
+      "root": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        137,
+        220,
+        89,
+        196,
+        40,
+        120,
+        115,
+        196,
+        57,
+        12,
+        83,
+        196,
+        178,
+        77,
+        72,
+        53,
+        189,
+        53,
+        16,
+        52,
+        35,
+        66,
+        189,
+        64,
+        81,
+        61,
+        204,
+        165,
+        221,
+        57,
+        106,
+        185,
+        33,
+        172,
+        181,
+        26,
+        12,
+        28,
+        1,
+        29,
+        118,
+        35,
+        87,
+        34,
+        32,
+        32,
+        107,
+        161,
+        222,
+        162,
+        72,
+        159,
+        3,
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "2": {
+      "bucket": 2,
+      "input_sha256": "04a4231d64cf26e870cd94e1c06ec0916ccfd21b725b5d1295a391463fd9ec02",
+      "artifact": {
+        "path": "subtrees/bucket-00000002.records",
+        "bytes": 46780932,
+        "sha256": "0fc3aaf4861aca5d0137c56b022430fcb3263baa38c2b2a5c63f0a238118d90e",
+        "count": 708802,
+        "bounds": {
+          "min": [
+            -904.7703,
+            -985.69006,
+            -861.8194
+          ],
+          "max": [
+            -681.01404,
+            -965.22784,
+            -725.61304
+          ]
+        }
+      },
+      "levels": [
+        {
+          "first": 0,
+          "count": 1
+        },
+        {
+          "first": 1,
+          "count": 8
+        },
+        {
+          "first": 9,
+          "count": 50
+        },
+        {
+          "first": 59,
+          "count": 249
+        },
+        {
+          "first": 308,
+          "count": 914
+        },
+        {
+          "first": 1222,
+          "count": 2783
+        },
+        {
+          "first": 4005,
+          "count": 6949
+        },
+        {
+          "first": 10954,
+          "count": 15745
+        },
+        {
+          "first": 26699,
+          "count": 31386
+        },
+        {
+          "first": 58085,
+          "count": 54055
+        },
+        {
+          "first": 112140,
+          "count": 80857
+        },
+        {
+          "first": 192997,
+          "count": 105459
+        },
+        {
+          "first": 298456,
+          "count": 118745
+        },
+        {
+          "first": 417201,
+          "count": 112646
+        },
+        {
+          "first": 529847,
+          "count": 87803
+        },
+        {
+          "first": 617650,
+          "count": 53260
+        },
+        {
+          "first": 670910,
+          "count": 25443
+        },
+        {
+          "first": 696353,
+          "count": 9054
+        },
+        {
+          "first": 705407,
+          "count": 2694
+        },
+        {
+          "first": 708101,
+          "count": 607
+        },
+        {
+          "first": 708708,
+          "count": 80
+        },
+        {
+          "first": 708788,
+          "count": 14
+        }
+      ],
+      "root": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        159,
+        204,
+        70,
+        196,
+        170,
+        128,
+        114,
+        196,
+        35,
+        248,
+        82,
+        196,
+        113,
+        76,
+        99,
+        53,
+        228,
+        53,
+        106,
+        51,
+        179,
+        67,
+        162,
+        64,
+        210,
+        60,
+        250,
+        172,
+        168,
+        57,
+        152,
+        185,
+        110,
+        172,
+        200,
+        20,
+        77,
+        25,
+        215,
+        25,
+        26,
+        37,
+        76,
+        36,
+        101,
+        36,
+        6,
+        143,
+        189,
+        150,
+        242,
+        27,
+        8,
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "3": {
+      "bucket": 3,
+      "input_sha256": "bcb294d16a96524b47f3625a69e2064e08f77ef8d4923574f8316e835c4c85c5",
+      "artifact": {
+        "path": "subtrees/bucket-00000003.records",
+        "bytes": 46933854,
+        "sha256": "3672e2c41522f837bbca903f0ed396da1dff22b14766327564a1e3c099ee7223",
+        "count": 711119,
+        "bounds": {
+          "min": [
+            -904.7703,
+            -978.672,
+            -861.81946
+          ],
+          "max": [
+            -602.2739,
+            -942.30646,
+            -713.34686
+          ]
+        }
+      },
+      "levels": [
+        {
+          "first": 0,
+          "count": 1
+        },
+        {
+          "first": 1,
+          "count": 6
+        },
+        {
+          "first": 7,
+          "count": 101
+        },
+        {
+          "first": 108,
+          "count": 275
+        },
+        {
+          "first": 383,
+          "count": 766
+        },
+        {
+          "first": 1149,
+          "count": 2230
+        },
+        {
+          "first": 3379,
+          "count": 6286
+        },
+        {
+          "first": 9665,
+          "count": 15241
+        },
+        {
+          "first": 24906,
+          "count": 30749
+        },
+        {
+          "first": 55655,
+          "count": 53293
+        },
+        {
+          "first": 108948,
+          "count": 80033
+        },
+        {
+          "first": 188981,
+          "count": 103266
+        },
+        {
+          "first": 292247,
+          "count": 115200
+        },
+        {
+          "first": 407447,
+          "count": 110047
+        },
+        {
+          "first": 517494,
+          "count": 87974
+        },
+        {
+          "first": 605468,
+          "count": 57983
+        },
+        {
+          "first": 663451,
+          "count": 30341
+        },
+        {
+          "first": 693792,
+          "count": 12215
+        },
+        {
+          "first": 706007,
+          "count": 3986
+        },
+        {
+          "first": 709993,
+          "count": 957
+        },
+        {
+          "first": 710950,
+          "count": 151
+        },
+        {
+          "first": 711101,
+          "count": 18
+        }
+      ],
+      "root": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        133,
+        218,
+        66,
+        196,
+        130,
+        118,
+        112,
+        196,
+        180,
+        211,
+        78,
+        196,
+        21,
+        74,
+        59,
+        53,
+        208,
+        53,
+        4,
+        51,
+        125,
+        68,
+        189,
+        64,
+        241,
+        60,
+        176,
+        46,
+        114,
+        58,
+        156,
+        56,
+        186,
+        173,
+        163,
+        29,
+        201,
+        31,
+        53,
+        32,
+        111,
+        33,
+        215,
+        28,
+        184,
+        31,
+        113,
+        32,
+        106,
+        31,
+        155,
+        35,
+        6,
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "4": {
+      "bucket": 4,
+      "input_sha256": "2f1db2ad2d66f46f0c632945b48114c943f6a6815a5dc4026e23f0b8cf5d531c",
+      "artifact": {
+        "path": "subtrees/bucket-00000004.records",
+        "bytes": 46933062,
+        "sha256": "7010a33ebdb3f3ed8b37529540945820a1e215f2c152cdc470bffda66a5f2c49",
+        "count": 711107,
+        "bounds": {
+          "min": [
+            -904.77045,
+            -967.799,
+            -861.8194
+          ],
+          "max": [
+            -602.2722,
+            -933.7154,
+            -560.2543
+          ]
+        }
+      },
+      "levels": [
+        {
+          "first": 0,
+          "count": 1
+        },
+        {
+          "first": 1,
+          "count": 12
+        },
+        {
+          "first": 13,
+          "count": 104
+        },
+        {
+          "first": 117,
+          "count": 302
+        },
+        {
+          "first": 419,
+          "count": 751
+        },
+        {
+          "first": 1170,
+          "count": 1637
+        },
+        {
+          "first": 2807,
+          "count": 4036
+        },
+        {
+          "first": 6843,
+          "count": 9944
+        },
+        {
+          "first": 16787,
+          "count": 21226
+        },
+        {
+          "first": 38013,
+          "count": 39277
+        },
+        {
+          "first": 77290,
+          "count": 62072
+        },
+        {
+          "first": 139362,
+          "count": 86704
+        },
+        {
+          "first": 226066,
+          "count": 104449
+        },
+        {
+          "first": 330515,
+          "count": 110383
+        },
+        {
+          "first": 440898,
+          "count": 100584
+        },
+        {
+          "first": 541482,
+          "count": 78394
+        },
+        {
+          "first": 619876,
+          "count": 51031
+        },
+        {
+          "first": 670907,
+          "count": 26289
+        },
+        {
+          "first": 697196,
+          "count": 10447
+        },
+        {
+          "first": 707643,
+          "count": 2888
+        },
+        {
+          "first": 710531,
+          "count": 516
+        },
+        {
+          "first": 711047,
+          "count": 56
+        },
+        {
+          "first": 711103,
+          "count": 4
+        }
+      ],
+      "root": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        102,
+        85,
+        63,
+        196,
+        177,
+        229,
+        109,
+        196,
+        167,
+        51,
+        73,
+        196,
+        46,
+        73,
+        70,
+        55,
+        182,
+        55,
+        106,
+        53,
+        216,
+        68,
+        2,
+        65,
+        88,
+        59,
+        124,
+        48,
+        246,
+        57,
+        41,
+        57,
+        34,
+        174,
+        255,
+        152,
+        103,
+        150,
+        143,
+        148,
+        152,
+        32,
+        164,
+        24,
+        72,
+        32,
+        216,
+        32,
+        152,
+        30,
+        37,
+        34,
+        12,
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "5": {
+      "bucket": 5,
+      "input_sha256": "4472dfbc75bafe4c56c70930b0f7ea28478a9a30b77a2e8def54c3631eb2d7a9",
+      "artifact": {
+        "path": "subtrees/bucket-00000005.records",
+        "bytes": 462,
+        "sha256": "10973d374c8508ae0a0fe83d00aeb084a8f36f6a3e4d1a02474442336f14ffe1",
+        "count": 7,
+        "bounds": {
+          "min": [
+            -620.35187,
+            -956.9674,
+            -635.5287
+          ],
+          "max": [
+            -602.77185,
+            -947.8725,
+            -579.4951
+          ]
+        }
+      },
+      "levels": [
+        {
+          "first": 0,
+          "count": 1
+        },
+        {
+          "first": 1,
+          "count": 6
+        }
+      ],
+      "root": [
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        255,
+        225,
+        16,
+        27,
+        196,
+        68,
+        9,
+        109,
+        196,
+        123,
+        62,
+        30,
+        196,
+        35,
+        47,
+        163,
+        56,
+        167,
+        56,
+        137,
+        54,
+        24,
+        60,
+        213,
+        179,
+        101,
+        187,
+        165,
+        183,
+        52,
+        56,
+        23,
+        180,
+        63,
+        185,
+        97,
+        164,
+        117,
+        160,
+        73,
+        161,
+        20,
+        41,
+        133,
+        41,
+        168,
+        41,
+        122,
+        28,
+        220,
+        14,
+        14,
+        22,
+        6,
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "scratch": [
+    "canonical.partial",
+    "canonical.records",
+    "ingest.json.new",
+    "partitions/part-00000000.partial",
+    "partitions/part-00000000.records",
+    "subtrees/bucket-00000001.partial",
+    "subtrees/bucket-00000001.records",
+    "subtrees/bucket-00000002.partial",
+    "subtrees/bucket-00000002.records",
+    "subtrees/bucket-00000003.partial",
+    "subtrees/bucket-00000003.records",
+    "subtrees/bucket-00000004.partial",
+    "subtrees/bucket-00000004.records",
+    "subtrees/bucket-00000005.partial",
+    "subtrees/bucket-00000005.records",
+    "workers/00000001.log",
+    "workers/00000001.receipt.json.new",
+    "workers/00000001.request.json",
+    "workers/00000001.request.json.new",
+    "workers/00000002.log",
+    "workers/00000002.receipt.json.new",
+    "workers/00000002.request.json",
+    "workers/00000002.request.json.new",
+    "workers/00000003.log",
+    "workers/00000003.receipt.json.new",
+    "workers/00000003.request.json",
+    "workers/00000003.request.json.new",
+    "workers/00000004.log",
+    "workers/00000004.receipt.json.new",
+    "workers/00000004.request.json",
+    "workers/00000004.request.json.new",
+    "workers/00000005.log",
+    "workers/00000005.receipt.json.new",
+    "workers/00000005.request.json",
+    "workers/00000005.request.json.new"
+  ],
+  "profile": {
+    "max_sh": 1,
+    "alpha": "F16",
+    "rgb": "R8Delta",
+    "scales": "Ln0R8",
+    "encoding": {
+      "rgbMin": 0.0,
+      "rgbMax": 1.0,
+      "lnScaleMin": -12.0,
+      "lnScaleMax": 9.0,
+      "sh1Max": 1.0,
+      "sh2Max": 1.0,
+      "sh3Max": 1.0,
+      "lodOpacity": false
+    }
+  },
+  "chunks": [
+    {
+      "offset": 0,
+      "bytes": 1516216,
+      "sha256": "03c8cceaa4197e8828ddecde3f47569eb7ce872cfa3d32ad29b9730c29aab22d"
+    },
+    {
+      "offset": 1516216,
+      "bytes": 1496624,
+      "sha256": "87caf40d1e379cb1d9fb2408cad8cbd52c0dddd0037e96a356ec29230b0b323f"
+    },
+    {
+      "offset": 3012840,
+      "bytes": 1490168,
+      "sha256": "e019fb1e6a279557e40570a086e92e4db9391caeaf6557cb43d0f82ac53e1240"
+    },
+    {
+      "offset": 4503008,
+      "bytes": 1485936,
+      "sha256": "0c460bd8eb11db9c073f160cc4767d46cb48a9bf1dd3b0e3d45e236612f17f25"
+    },
+    {
+      "offset": 5988944,
+      "bytes": 1476000,
+      "sha256": "b747316768a9a7802fe1301a31a468961957b42b40f55ea7cc11b12b20706ddc"
+    },
+    {
+      "offset": 7464944,
+      "bytes": 1484856,
+      "sha256": "45ac39737e11934fc811526aded1f5553017d170ecefcbf5b3765010f16c425f"
+    },
+    {
+      "offset": 8949800,
+      "bytes": 1476256,
+      "sha256": "00eb72323ecb9462ad7dc8579b23f673ebf3375573bfd181735f3bdbaf80e421"
+    },
+    {
+      "offset": 10426056,
+      "bytes": 1478704,
+      "sha256": "e768f673cf783fdf1036c5f831001b2707df7b7f1f569e235b3202805fc8265a"
+    },
+    {
+      "offset": 11904760,
+      "bytes": 1469664,
+      "sha256": "d6f049f3abb87f6482806c10b022f7707b1e826fb082d1bfdbad2c73523356fb"
+    },
+    {
+      "offset": 13374424,
+      "bytes": 1475960,
+      "sha256": "e3add09f7e0dcfd5eea6feec360a5cde62cd3a89cecb8cebe2642fec3306bc4f"
+    },
+    {
+      "offset": 14850384,
+      "bytes": 1474536,
+      "sha256": "c148bf2725a49ee45b615d1946602ef60be89d931397e85208a57174c64ffc6c"
+    },
+    {
+      "offset": 16324920,
+      "bytes": 1470264,
+      "sha256": "40a4994d7d2817fb08c8c490bdf6798a1bcb74137e77ec9a62840ada48bf164a"
+    },
+    {
+      "offset": 17795184,
+      "bytes": 1474200,
+      "sha256": "35c0b9d1075547bf10cc28ac32b3856516e24c2f59eb2fd99d922efb51d32e00"
+    },
+    {
+      "offset": 19269384,
+      "bytes": 1459224,
+      "sha256": "f7eed6abbeae1ec2ad681ebe308a233c842e21660ad1221de1475e9ff3769e5a"
+    },
+    {
+      "offset": 20728608,
+      "bytes": 1470552,
+      "sha256": "3d8c0e544cc81fc9c4a3c6b0ef5171644e8c59a4a856cb9e1c6429fb1e7f6b9b"
+    },
+    {
+      "offset": 22199160,
+      "bytes": 1465488,
+      "sha256": "332c68e64ae98b6f16e2bf5b214002d1bbdc4721a238ad36c8916819bbbb3766"
+    },
+    {
+      "offset": 23664648,
+      "bytes": 1472456,
+      "sha256": "f915a78de5fdd5a5fbfe0274e2e943cc426257af1a443a17601e0eb6c39878e9"
+    },
+    {
+      "offset": 25137104,
+      "bytes": 1470376,
+      "sha256": "59959bee4a312cdcc328619031f2cf1ca845675615158913b43b861cc1e2d5c2"
+    },
+    {
+      "offset": 26607480,
+      "bytes": 1458632,
+      "sha256": "60dbb8ae588633af3ceb40f3c1fd3244eca916d5409cdeb9a8cad71e08094824"
+    },
+    {
+      "offset": 28066112,
+      "bytes": 1461152,
+      "sha256": "f0786c867f44219efbe557d47338cb3eddd8320d3ca9f8c7f0fdb1b8c769c842"
+    },
+    {
+      "offset": 29527264,
+      "bytes": 1452248,
+      "sha256": "3d9c36c1bbc7b95891a9199c2768c5faafc36bfa015f2ff2ae6c8de45c87a24f"
+    },
+    {
+      "offset": 30979512,
+      "bytes": 1462528,
+      "sha256": "5196fdb953f3d074a4ff2d20b25f6724ff3d079bf0b07a139f420ed38815dd48"
+    },
+    {
+      "offset": 32442040,
+      "bytes": 1457992,
+      "sha256": "182fa61340b47e40e5f285f9861edb2754d5b98f6b460dda46aca008b366a284"
+    },
+    {
+      "offset": 33900032,
+      "bytes": 1462768,
+      "sha256": "c939f529e2820ebfc8adaf869c0b20d587363f4b17c65b1ea63e3aadd5fb5670"
+    },
+    {
+      "offset": 35362800,
+      "bytes": 1463136,
+      "sha256": "a5ed8a06cad3cb48e20e6a885a1dd53b7f07fe80957533d740533e97d12e9535"
+    },
+    {
+      "offset": 36825936,
+      "bytes": 1452312,
+      "sha256": "138ea0f325f4461bdc30e348154bd483f5f0fb0e876327727010eb911c654903"
+    },
+    {
+      "offset": 38278248,
+      "bytes": 1454800,
+      "sha256": "cda7b1d881c9f2466814472cb03907f36ff4e41c7b396f4906658fb4e2ff3419"
+    },
+    {
+      "offset": 39733048,
+      "bytes": 1442336,
+      "sha256": "842d22c00cc7669ab0999cd6c78db9c1a3a0f8a21d43720007004d171e966625"
+    },
+    {
+      "offset": 41175384,
+      "bytes": 1453536,
+      "sha256": "1d360c7c4f6133cc7c6ef3ef30d99ea18b9e7b78085011efcbca1167e0a0600f"
+    },
+    {
+      "offset": 42628920,
+      "bytes": 1451808,
+      "sha256": "4d0fa1e3916356dd954ebd5f19b9a66bd8fbd291563a4675e6a29a32e7ad6a34"
+    },
+    {
+      "offset": 44080728,
+      "bytes": 1453744,
+      "sha256": "dca71ee02f4dfab7cb866443abde44e0580d32427cd004216776e57e23654569"
+    },
+    {
+      "offset": 45534472,
+      "bytes": 1454920,
+      "sha256": "e83e14e49b39c060027900c75d7a9304796ad581901b081d9351715b4e65c3d8"
+    },
+    {
+      "offset": 46989392,
+      "bytes": 1443632,
+      "sha256": "965c27f1e7ef1079193a36ba1bd0f978ff8055b4000500a8b86887da56d7e00e"
+    },
+    {
+      "offset": 48433024,
+      "bytes": 1436680,
+      "sha256": "f1d4aa2d9e4953392f9c7018eb83ce7ce44d7a335579f62fa1f350ab8f1d9ba5"
+    },
+    {
+      "offset": 49869704,
+      "bytes": 1441352,
+      "sha256": "ff6a97f182acb34f425ec128f808297945dcb5eb4dfd4539bd525bb7a70217f1"
+    },
+    {
+      "offset": 51311056,
+      "bytes": 1446144,
+      "sha256": "21c92a7091815dc2cc1610e638a6dea52d7fa068203830d06984fb12f3245c86"
+    },
+    {
+      "offset": 52757200,
+      "bytes": 1443904,
+      "sha256": "cf40508bddaad0ac1bc049db32b2a69f5faf7d5fbf94f504476afe829c969f27"
+    },
+    {
+      "offset": 54201104,
+      "bytes": 1441816,
+      "sha256": "a6a9be21db5119a37f356d9aa246de5e313512365413e309ee0785c1642ec3ba"
+    },
+    {
+      "offset": 55642920,
+      "bytes": 1431536,
+      "sha256": "aab97d291e9d2584f26500db2234f2be0dff22c4547553f0b344137bcfae7e5f"
+    },
+    {
+      "offset": 57074456,
+      "bytes": 1435176,
+      "sha256": "8756b4f42a99c70fdc66cd257327051a3de88f12804a7ed1cd28c79c6c7aa4e3"
+    },
+    {
+      "offset": 58509632,
+      "bytes": 1439224,
+      "sha256": "761840605f50f732491608dcfeed1115d3bb7ead6a02143369063f6b49d75627"
+    },
+    {
+      "offset": 59948856,
+      "bytes": 1427016,
+      "sha256": "dfadec7f51577f07094b04369190502024eebcc31b26fd7819f83567e2962eb2"
+    },
+    {
+      "offset": 61375872,
+      "bytes": 1429064,
+      "sha256": "3b153e9aa6fb07e180c3c8b954bc11e755125e28bc3a93dc0740c5bee0c8f74e"
+    },
+    {
+      "offset": 62804936,
+      "bytes": 430896,
+      "sha256": "7d96cc847185354402d96af8867af4ae9e702aeb9d2acee11ad6e6209a962b38"
+    }
+  ],
+  "validation": {
+    "count": 2837818,
+    "leaves": 2000000,
+    "bytes": 63238840,
+    "sha256": "09bc27fc5979f2578dcac64f42a231d3df431f5b60b0e72f0c2f7cc4c1c33a5e"
+  },
+  "complete": true,
+  "cleaned": false,
+  "timings_seconds": {
+    "assemble": 0.0000571,
+    "bucket-1": 4.1282423,
+    "bucket-2": 4.2763094,
+    "bucket-3": 4.4436578,
+    "bucket-4": 4.7932122,
+    "bucket-5": 0.00455,
+    "coordinator_session": 8.3497568,
+    "encode": 1.034707,
+    "hierarchy_wall": 4.9872651,
+    "ingest": 0.5227145,
+    "partition": 0.5547844,
+    "profile": 0.3322984,
+    "validate": 0.6939461
+  },
+  "worker_memory": {
+    "1": {
+      "limit_kind": "Windows committed process bytes",
+      "limit_bytes": 4294967296,
+      "peak_kind": "Windows peak process committed bytes",
+      "peak_bytes": 265297920
+    },
+    "2": {
+      "limit_kind": "Windows committed process bytes",
+      "limit_bytes": 4294967296,
+      "peak_kind": "Windows peak process committed bytes",
+      "peak_bytes": 264835072
+    },
+    "3": {
+      "limit_kind": "Windows committed process bytes",
+      "limit_bytes": 4294967296,
+      "peak_kind": "Windows peak process committed bytes",
+      "peak_bytes": 264306688
+    },
+    "4": {
+      "limit_kind": "Windows committed process bytes",
+      "limit_bytes": 4294967296,
+      "peak_kind": "Windows peak process committed bytes",
+      "peak_bytes": 264253440
+    },
+    "5": {
+      "limit_kind": "Windows committed process bytes",
+      "limit_bytes": 4294967296,
+      "peak_kind": "Windows peak process committed bytes",
+      "peak_bytes": 1925120
+    }
+  },
+  "coordinator_memory": {
+    "limit_kind": "Windows committed process bytes",
+    "limit_bytes": 4294967296,
+    "peak_kind": "Windows peak process commit bytes (PeakPagefileUsage)",
+    "peak_bytes": 203227136
+  },
+  "actual_concurrency": 4,
+  "scratch_high_water_bytes": 451298587
+}

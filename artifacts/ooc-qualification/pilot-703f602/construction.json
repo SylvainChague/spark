@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-29T11:35:30.117429+00:00",
+  "source": "D:\\3DGS\\ChateaudOexVolDrone\\Datasets\\Chateau_dOex_v2_Tiles\\campaigns\\mrsc-sixteen-blend5m-sh1-20261028\\MRSC-R2C5-R5C8-opacity-5m-SH1.ply",
+  "source_sha256": "59b80086eece9d1360e6118f61ab7827072eb7fa500e73be86bba72d1daf4e01",
+  "output": "E:\\SparkOocQualification\\20261029-703f602\\pilot\\prefix.ply",
+  "sha256": "810a12d73b9114fed131faa1b9a9a55998acc244e5022b066658de1f43bbb89d",
+  "input_count": 2000000,
+  "source_count": 226745462,
+  "synthetic": false,
+  "capacity_evidence_only": false,
+  "translations": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "non_xyz_properties_bit_preserved": true,
+  "retained_count": "reported by the converter after Spark normalization/filtering"
+}

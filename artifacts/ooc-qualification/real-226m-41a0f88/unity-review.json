@@ -1,0 +1,46 @@
+{
+  "producer_commit": "41a0f88",
+  "producer_role": "preliminary full-size candidate before final recovery/preflight fixes",
+  "candidate_rad_sha256": "f89ba087e28692b4fd82b3fcd6f6740810aceee22de7b1791223eb0c9e9e0acd",
+  "baseline_rad_sha256": "ad6119ff913f7aa3dd06d4d3868f2f2378e4cd6ead86f40a2e342547b6279451",
+  "consumer": {
+    "project": "E:/UnityProjects/gsplat-unity-playground-2",
+    "unity": "6000.5.8f1",
+    "package_commit": "5c9d76c6a436ba94fba62aa10058b889c5b921ff",
+    "package_has_preexisting_uncommitted_changes": true,
+    "graphics_api": "Direct3D12",
+    "source_coordinates": "RDF",
+    "asset": "Assets/OocQualification/spark-ooc-226m-41a0f88.rad",
+    "asset_guid": "e9362d69d72d4ae45a68c68ed6bd934e"
+  },
+  "import": {
+    "complete": true,
+    "total_nodes": 319615122,
+    "chunks": 4877,
+    "max_sh": 1,
+    "seconds": null,
+    "timing_note": "The synchronous tool request exceeded its 300-second limit. Completion was subsequently verified from the imported asset with the Editor idle; no duration is inferred from the timeout.",
+    "console_errors_or_exceptions_after_review": 0
+  },
+  "visual": {
+    "conditions": "../unity-frozen-state-41a0f88.json",
+    "metrics": "visual-metrics.json",
+    "captures": "captures/",
+    "capture_method": "1280x720 ARGB32 camera RenderTexture; RGB24 ReadPixels after sustained Play-mode streaming",
+    "baseline_frames": {"near": 1943, "overview": 14729, "boundary": 26964, "boundary_stability": 37907},
+    "candidate_frames": {"near": 8228, "overview": null, "boundary": 41440, "boundary_stability": 46032},
+    "assessment": "No obvious new holes, partition seams or gross opacity changes in the three inspected views. Fine texture and foliage differ with the partitioned coarse hierarchy. Metrics support review; they do not establish pixel parity or a universal quality threshold.",
+    "scope": "Windows desktop Editor only, three frozen cameras; no headset/compositor qualification and no proof of all-page residency",
+    "final_candidate_applicability": "Requires matching the final candidate RAD hash to this reviewed payload, or repeating the review."
+  },
+  "restoration": {
+    "play_mode_exited": true,
+    "original_scene": "Assets/Scenes/Balloon-rad.unity",
+    "scene_dirty": false,
+    "original_asset_guid": "125199633812f454d8738a7b7061c49c",
+    "camera_position": [-302.8, 1012.2, -870.4],
+    "camera_euler": [22.5, 0, 0],
+    "temporary_render_target_released": true,
+    "importer_or_renderer_code_changed": false
+  }
+}

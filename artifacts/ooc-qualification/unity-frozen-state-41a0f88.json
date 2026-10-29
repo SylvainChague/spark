@@ -1,0 +1,48 @@
+{
+  "consumer_project": "E:/UnityProjects/gsplat-unity-playground-2",
+  "package_commit": "5c9d76c6a436ba94fba62aa10058b889c5b921ff",
+  "package_has_preexisting_uncommitted_changes": true,
+  "capture_target": {
+    "width": 1280,
+    "height": 720
+  },
+  "views": [
+    {
+      "name": "near",
+      "position": [
+        -302.8,
+        1012.2,
+        -870.4
+      ],
+      "euler": [
+        22.5,
+        0,
+        0
+      ],
+      "fov": 60
+    },
+    {
+      "name": "overview",
+      "position": [
+        -390.38,
+        3000,
+        -2300
+      ],
+      "euler": [
+        42.3,
+        0,
+        0
+      ],
+      "fov": 60
+    },
+    {
+      "name": "boundary",
+      "position": [-680.5, 1030, -900],
+      "euler": [30, 0, 0],
+      "fov": 60,
+      "basis": "Morton buckets 2 and 3 around source x=-680.5; RDF converts y sign and preserves z"
+    }
+  ],
+  "baseline_stability": {"view": "boundary", "frames": [26964, 37907], "mean_absolute_8bit": 0.00021086516203703705, "max_absolute_8bit": 6, "changed_pixel_fraction": 0.0003841145833333333},
+  "observed_state": "[Log] Project=[E:/UnityProjects/gsplat-unity-playground-2/Assets] Scene=[Assets/Scenes/Balloon-rad.unity] dirty=[False] playing=[False] compiling=[False] frame=[0]\n[Log] Camera=[Main Camera] position=[(-302.80, 1012.20, -870.40)] rotation=[(22.50, 0.00, 0.00)] fov=[60] size=[1467]x[927]\n[Log] Renderer=[balloon-rad] json=[{\"MonoBehaviour\":{\"m_Enabled\":true,\"m_EditorHideFlags\":0,\"m_Name\":\"\",\"m_EditorClassIdentifier\":\"Gsplat::Gsplat.RadStreamRenderer\",\"RadAsset\":{\"fileID\":-7469840908376572534,\"guid\":\"125199633812f454d8738a7b7061c49c\",\"type\":3},\"SHDegree\":1,\"Brightness\":1.0,\"DebugColorMode\":0,\"DebugDepthPalette\":0,\"DebugColorStrength\":1.0,\"DebugHighlightDepth\":-1,\"DebugRampMaxDepth\":32,\"SplatDownscaleFactor\":0.0,\"GammaToLinear\":false,\"MipFilter\":true,\"PixelThreshold\":1.5,\"EnableFixedFoveatedLod\":false,\"FoveatedLodFullDetailHalfAngleDegrees\":45.0,\"FoveatedLodOuterHalfAngleDegrees\":60.0,\"FoveatedLodPeripheralDetailScale\":0.5,\"MaxResidentPages\":1024,\"MaxSelectedCapacity\":15000001,\"MaxTraversalPasses\":32,\"MaxConcurrentChunkLoads\":3,\"MaxMissingRequests\":16384}}]"
+}

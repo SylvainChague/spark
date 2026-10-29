@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-29T11:35:38.613056+00:00",
+  "seconds_including_prefix_generation": 25.64201760001015,
+  "candidate_sha256": "900eb04ad062527c58ffa5760c4af77a4039c83b3124eb2d9fd06be5662ba4dd",
+  "command": [
+    "E:\\SparkOocQualification\\20261029-703f602\\build-lod-ooc-703f602-900eb04a.exe",
+    "--out-of-core",
+    "E:\\SparkOocQualification\\20261029-703f602\\pilot\\prefix.ply",
+    "--output=E:\\SparkOocQualification\\20261029-703f602\\pilot\\prefix.rad",
+    "--job-dir=E:\\SparkOocQualification\\20261029-703f602\\pilot\\job",
+    "--memory-gib=32",
+    "--workers=4",
+    "--bucket-splats=500000",
+    "--max-sh=1"
+  ],
+  "unity_import": "pending"
+}

@@ -1,0 +1,28 @@
+{
+  "candidate": "E:\\SparkOocQualification\\20261029-bab4651\\build-lod-ooc-bab4651.exe",
+  "candidate_sha256": "43d9a8e7ae36fe15322957fc8428fe1a1ec4d581c49dd09e8429ba391ae33ca6",
+  "baseline": "C:\\Tools\\build-lod.exe",
+  "baseline_sha256": "8295710a3bdd333de332650c91e56eb60050e09b9640882a8fd08cd07ae37ff5",
+  "real_inputs": [
+    {
+      "name": "real-226m",
+      "path": "D:\\3DGS\\ChateaudOexVolDrone\\Datasets\\Chateau_dOex_v2_Tiles\\campaigns\\mrsc-sixteen-blend5m-sh1-20261028\\MRSC-R2C5-R5C8-opacity-5m-SH1.ply",
+      "sha256": "59b80086eece9d1360e6118f61ab7827072eb7fa500e73be86bba72d1daf4e01",
+      "max_sh": 1
+    },
+    {
+      "name": "real-824m",
+      "path": "D:\\3DGS\\ChateaudOexVolDrone\\Datasets\\Chateau_dOex_v2_Tiles\\campaigns\\mrsc-all58-blend5m-sh0-20261029\\MRSC-all58-opacity-5m-SH0.ply",
+      "sha256": "4bb32c6e6e0e230efb7a8852da07dd042c7e26d7a09ed54080581ef69d8a9d37",
+      "max_sh": 0
+    }
+  ],
+  "synthetic": {
+    "source": "E:\\SparkOocQualification\\20261029-703f602\\pilot\\prefix.ply",
+    "source_sha256": "810a12d73b9114fed131faa1b9a9a55998acc244e5022b066658de1f43bbb89d",
+    "max_sh": 1,
+    "source_retained_splats_verified": 2000000,
+    "target_input_splats": 1000000000,
+    "classification": "synthetic capacity evidence only"
+  }
+}

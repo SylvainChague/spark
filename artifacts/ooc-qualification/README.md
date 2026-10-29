@@ -1,0 +1,73 @@
+# Out-of-core qualification evidence
+
+These receipts distinguish implementation checks, preliminary measurements and
+the final qualification campaign. Large source files, checkpoints and RAD files
+remain on their recorded workstations; only compact receipts and review images
+are stored here. No stock converter was replaced.
+
+## Candidate identity
+
+The final candidate was built from `f4c4b08` without default features or test
+hooks. Its Windows executable SHA-256 is
+`a52ac7001d365fc52addc1ac0a6cb6f3170d5c598da4bb833d03f3db1b20d3be`.
+The preserved stock executable is `C:\Tools\build-lod.exe` on station 17, SHA-256
+`8295710a3bdd333de332650c91e56eb60050e09b9640882a8fd08cd07ae37ff5`.
+
+The final campaign uses `campaign-f4c4b08.json`, with remote root
+`E:\SparkOocQualification\20261029-f4c4b08`. It runs the 824,354,910-input real
+model, synthetic one-billion input, then three alternating 226.7M matched pairs
+in order B,C,C,B,B,C. Every measured conversion includes the same independent
+complete validation. Input staging and hashing occur before the measurement.
+Cache state is uncontrolled and recorded; there is no cache-flush claim.
+
+## Completed preliminary evidence
+
+| Run | Input / retained leaves | Final nodes | Conversion incl. internal validation | Independent validation |
+| --- | ---: | ---: | ---: | ---: |
+| 2M pilot (`703f602`) | 2,000,000 / 2,000,000 | 2,837,818 | 8.35 s | Separate full Unity import passed |
+| 226.7M (`41a0f88`) | 226,745,462 / 226,743,636 | 319,615,122 | 999.42 s | 76.20 s |
+
+The 226.7M harness measured 1,076.86 s including process overhead and independent
+validation. This is **not a matched speedup result**. Its coordinator peak commit
+was 203,177,984 bytes; maximum individual worker peak commit was 1,062,076,416
+bytes, with eight concurrent workers. Scratch high-water was 58,279,999,029
+bytes. These are distinct measurements; summing individual peaks is not a
+measured simultaneous peak.
+
+The full 226.7M RAD imported in Unity 6000.5.8f1 using the existing RDF consumer.
+`real-226m-41a0f88/unity-review.json` records the import and three frozen desktop
+views; `visual-metrics.json` and `captures/` retain the comparisons. No obvious
+new holes or seams were seen in those views. Fine-detail differences remain.
+The consumer checkout had preexisting uncommitted changes; this is evidence for
+that exact checkout, not an unchanged package release or physical headset.
+
+The preliminary campaign was stopped after its first completed conversion so
+the final recovery/preflight fixes could be qualified. `campaign-bab4651.json`
+records an intermediate prepared configuration that was not launched.
+
+## Implementation checks
+
+The Windows CPU workspace test run passed 37 tests (including fault injection,
+resource guards, bounded encoding, graph coverage, property-codec/profile
+parity, worker-count parity and interrupted resume). The CPU release build,
+Linux cross-target check and existing WASM release build passed. Native CI is
+configured but has not been run on the remote service. Linux runtime and large
+Linux benchmarks have not been qualified.
+
+## Outstanding campaign gates
+
+At this receipt's initial creation, the final 824M conversion was running.
+Final 824M and synthetic-1B conversions, complete Unity imports and representative
+streaming/render checks, and all six matched timing runs remain separate gates.
+Final receipts will supersede this status as those stages complete. A synthetic
+one-billion result is capacity evidence only; real-scene one-billion quality
+qualification remains outstanding even after it passes.
+
+Reproduce image metrics with:
+
+```powershell
+python tools/ooc/compare_captures.py --captures artifacts/ooc-qualification/real-226m-41a0f88/captures --output new-visual-metrics.json
+```
+
+The helper never overwrites existing receipts. Full-frame metrics include the
+background and must be interpreted together with the images and frozen settings.

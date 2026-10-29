@@ -1,0 +1,10 @@
+{
+  "evidence": "complete existing Unity importer run, not a render-quality review",
+  "unity": "6000.5.8f1",
+  "consumer_project": "E:/UnityProjects/gsplat-unity-playground-2",
+  "package_head": "5c9d76c6a436ba94fba62aa10058b889c5b921ff",
+  "consumer_checkout": "contains unrelated renderer/debug changes; preserved",
+  "producer_sha256": "900eb04ad062527c58ffa5760c4af77a4039c83b3124eb2d9fd06be5662ba4dd",
+  "rad_sha256": "09bc27fc5979f2578dcac64f42a231d3df431f5b60b0e72f0c2f7cc4c1c33a5e",
+  "execution_logs": "[Log] CompleteImport path=[Assets/OocQualification/spark-ooc-pilot-2m.rad]; nodes=[2837818]; chunks=[44]; sh=[1]; coordinates=[RDF]; seconds=[1.94922369999404]; bounds=[Center: (-765.33, 951.59, -804.79), Extents: (522.56, 522.56, 522.56)]"
+}

@@ -1,0 +1,72 @@
+{
+  "scope": "Full-frame RGB differences, including background; supporting evidence only",
+  "views": {
+    "near": {
+      "baseline": "baseline-near.png",
+      "candidate": "candidate-near.png",
+      "baseline_sha256": "3c2dfd9c05b9c1b704da3761baa1cea0e93c6aa59ed54b36e12bdaa0da84a32b",
+      "candidate_sha256": "8dad7daddea9abca1ffb225b936eb01c7e5de49f47d510748f620f385164d2e6",
+      "width": 1280,
+      "height": 720,
+      "mean_absolute_8bit": 3.795246310763889,
+      "root_mean_square_8bit": 6.620548409408351,
+      "max_absolute_8bit": 109,
+      "changed_pixel_fraction": 0.8733734809027778,
+      "pixel_fraction_any_channel_over_16": 0.046643880208333335
+    },
+    "overview": {
+      "baseline": "baseline-overview.png",
+      "candidate": "candidate-overview.png",
+      "baseline_sha256": "7a08721035a9d4b1ae4402ec7b4c1a0e29a34f75a9090776128c5ddcb919d65d",
+      "candidate_sha256": "90f2988a2c74ed972a5a1051281d5fb126c102d599148c38ac0d9c5ad33858f7",
+      "width": 1280,
+      "height": 720,
+      "mean_absolute_8bit": 0.3902242476851852,
+      "root_mean_square_8bit": 2.2863956110101107,
+      "max_absolute_8bit": 76,
+      "changed_pixel_fraction": 0.056803385416666664,
+      "pixel_fraction_any_channel_over_16": 0.006525607638888889
+    },
+    "boundary": {
+      "baseline": "baseline-boundary.png",
+      "candidate": "candidate-boundary.png",
+      "baseline_sha256": "8f34e7988a71f4c64eb48e2f9567cd69a5e6ca33a1b437e3a1908fa8eba3f56b",
+      "candidate_sha256": "38037d4c1709f47f5c731512068bc1e26644b55aef91ce95baf0a3206426b83e",
+      "width": 1280,
+      "height": 720,
+      "mean_absolute_8bit": 3.0486150896990742,
+      "root_mean_square_8bit": 5.199799432174087,
+      "max_absolute_8bit": 105,
+      "changed_pixel_fraction": 0.9019748263888889,
+      "pixel_fraction_any_channel_over_16": 0.024202473958333335
+    }
+  },
+  "temporal_stability": {
+    "baseline": {
+      "baseline": "baseline-boundary.png",
+      "candidate": "baseline-boundary-stability.png",
+      "baseline_sha256": "8f34e7988a71f4c64eb48e2f9567cd69a5e6ca33a1b437e3a1908fa8eba3f56b",
+      "candidate_sha256": "53ca5d6a6ede0126723a40ac814c466375014a48ad3b400ce9fae7174dee142e",
+      "width": 1280,
+      "height": 720,
+      "mean_absolute_8bit": 0.00021086516203703705,
+      "root_mean_square_8bit": 0.01768789670409726,
+      "max_absolute_8bit": 6,
+      "changed_pixel_fraction": 0.0003841145833333333,
+      "pixel_fraction_any_channel_over_16": 0.0
+    },
+    "candidate": {
+      "baseline": "candidate-boundary.png",
+      "candidate": "candidate-boundary-stability.png",
+      "baseline_sha256": "38037d4c1709f47f5c731512068bc1e26644b55aef91ce95baf0a3206426b83e",
+      "candidate_sha256": "d525c91c6254161db20be2ae61ff68b641b46b2b6af790960602f5ce63f3bfb6",
+      "width": 1280,
+      "height": 720,
+      "mean_absolute_8bit": 0.0005334924768518518,
+      "root_mean_square_8bit": 0.03741792716263353,
+      "max_absolute_8bit": 13,
+      "changed_pixel_fraction": 0.000732421875,
+      "pixel_fraction_any_channel_over_16": 0.0
+    }
+  }
+}
