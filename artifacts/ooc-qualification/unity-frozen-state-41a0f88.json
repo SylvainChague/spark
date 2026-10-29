@@ -6,6 +6,21 @@
     "width": 1280,
     "height": 720
   },
+  "camera_constants": {
+    "near_clip": 0.3,
+    "far_clip": 10000,
+    "allow_hdr": true,
+    "allow_msaa": true,
+    "orthographic": false,
+    "normalized_rect": [0, 0, 1, 1]
+  },
+  "consumer_rendering": {
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "graphics": "Direct3D 12 [level 12.2]",
+    "quality_level": 1,
+    "render_pipeline_asset": "PC_RPAsset",
+    "active_color_space": "Gamma"
+  },
   "views": [
     {
       "name": "near",

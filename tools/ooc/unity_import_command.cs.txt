@@ -1,0 +1,73 @@
+// Unity MCP RunCommand template. Replace the three @...@ values before running.
+// First pause automatic refresh, then stage a hash-verified new RAD and its RDF
+// Unity metadata with normal file tools. This command always releases that
+// refresh pause and writes a durable receipt, including if its caller times out.
+// It does not change importer/renderer code or the active scene.
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+internal class CommandScript : IRunCommand
+{
+    [Serializable]
+    internal class Receipt
+    {
+        public string at;
+        public string phase;
+        public string asset;
+        public string unity;
+        public string graphics;
+        public string coordinates;
+        public string error;
+        public double seconds;
+        public int nodes;
+        public int chunks;
+        public int maxSh;
+    }
+
+    public void Execute(ExecutionResult result)
+    {
+        const string assetPath = "@ASSET_PATH@";
+        const string receiptPath = "@RECEIPT_PATH@";
+        const int expectedNodes = @EXPECTED_NODES@;
+        var receipt = new Receipt { at = DateTime.UtcNow.ToString("o"), phase = "importing", asset = assetPath,
+            unity = Application.unityVersion, graphics = SystemInfo.graphicsDeviceType.ToString() };
+        double started = EditorApplication.timeSinceStartup;
+        bool ownsReceipt = false;
+        try
+        {
+            if (EditorApplication.isPlaying || EditorApplication.isCompiling || EditorApplication.isUpdating)
+                throw new InvalidOperationException("Unity must be idle before qualification import.");
+            if (!File.Exists(assetPath) || !File.Exists(assetPath + ".meta") || File.Exists(receiptPath))
+                throw new InvalidOperationException("Staged asset/metadata missing or a receipt already exists.");
+            File.WriteAllText(receiptPath, JsonUtility.ToJson(receipt, true));
+            ownsReceipt = true;
+            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+            var asset = AssetDatabase.LoadMainAssetAtPath(assetPath);
+            if (asset == null) throw new InvalidOperationException("Import did not produce an asset.");
+            var type = asset.GetType();
+            receipt.nodes = (int)type.GetProperty("TotalNodeCount").GetValue(asset);
+            receipt.chunks = (int)type.GetProperty("ChunkCount").GetValue(asset);
+            receipt.maxSh = (int)type.GetProperty("MaxSHDegree").GetValue(asset);
+            receipt.coordinates = type.GetProperty("SourceCoordinates").GetValue(asset).ToString();
+            if (receipt.nodes != expectedNodes || receipt.coordinates != "RDF")
+                throw new InvalidOperationException("Imported count or source coordinates differ.");
+            receipt.phase = "complete";
+            result.Log("Complete RAD import: {0}, nodes={1}, chunks={2}", assetPath, receipt.nodes, receipt.chunks);
+        }
+        catch (Exception error)
+        {
+            receipt.phase = "failed";
+            receipt.error = error.ToString();
+            result.LogError("Import failed: {0}", error.Message);
+        }
+        finally
+        {
+            AssetDatabase.AllowAutoRefresh();
+            receipt.seconds = EditorApplication.timeSinceStartup - started;
+            receipt.at = DateTime.UtcNow.ToString("o");
+            if (ownsReceipt) File.WriteAllText(receiptPath, JsonUtility.ToJson(receipt, true));
+        }
+    }
+}

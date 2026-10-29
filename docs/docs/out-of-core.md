@@ -142,3 +142,15 @@ near/detail/overview/boundary views, and representative residency/streaming
 checks. Follow the compact receipts under `artifacts/ooc-qualification/` for
 actual results and outstanding gates; source inspection and small tests are not
 large-model performance or visual-quality evidence.
+
+`tools/ooc/unity_import_command.cs.txt` is a Unity MCP command template for a
+complete consumer import with a durable JSON receipt. In an idle Editor, pause
+automatic refresh with `AssetDatabase.DisallowAutoRefresh()`, then stage a
+hash-verified new RAD and RDF-configured Unity importer metadata using ordinary
+file tools. Give the metadata a fresh GUID and preserve the installed importer
+script GUID. Substitute the template's asset path, receipt path and expected
+node count, then execute it. Its `finally` releases the refresh pause; if the
+command cannot compile or execute, release that pause explicitly. Only a
+`phase: complete` receipt with the expected count and coordinates confirms the
+import. A caller timeout is not an import failure or a completion result. This
+helper changes no consumer implementation and measures no GPU performance.

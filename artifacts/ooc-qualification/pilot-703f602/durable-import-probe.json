@@ -1,0 +1,13 @@
+{
+    "at": "2026-10-29T12:41:45.4180877Z",
+    "phase": "complete",
+    "asset": "Assets/OocQualification/async-import-probe.rad",
+    "unity": "6000.5.8f1",
+    "graphics": "Direct3D12",
+    "coordinates": "RDF",
+    "error": "",
+    "seconds": 2.1585424999939279,
+    "nodes": 2837818,
+    "chunks": 44,
+    "maxSh": 1
+}
