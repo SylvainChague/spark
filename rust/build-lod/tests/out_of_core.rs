@@ -184,6 +184,35 @@ fn invalid_options_and_empty_input_do_not_create_work() {
 }
 
 #[test]
+fn invalid_retained_attributes_and_fully_filtered_input_fail() {
+    for (field, value, expected) in [
+        (0, f32::NAN, "non-finite"),
+        (6, f32::NEG_INFINITY, "no retained splats"),
+    ] {
+        let fixture = Fixture::new();
+        let input = fixture.ply(1, 0, false);
+        let mut bytes = fs::read(&input).unwrap();
+        let header_end = bytes
+            .windows(11)
+            .position(|v| v == b"end_header\n")
+            .unwrap()
+            + 11;
+        bytes[header_end + field * 4..header_end + field * 4 + 4]
+            .copy_from_slice(&value.to_le_bytes());
+        fs::write(&input, bytes).unwrap();
+        let result = fixture.convert(&input, "job", 1, 100, &[]);
+        assert!(!result.status.success());
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains(expected),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        assert!(input.exists());
+        assert!(!fixture.0.join("job.rad").exists());
+    }
+}
+
+#[test]
 fn corrupted_checkpoint_stops_resume_and_incomplete_cleanup() {
     let fixture = Fixture::new();
     let input = fixture.ply(20, 0, false);
