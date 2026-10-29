@@ -53,7 +53,9 @@ def conditions():
     result = {"at": now(), "machine": platform.node(), "platform": platform.platform(),
               "cpu_count": os.cpu_count(), "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled"}
     if os.name == "nt":
-        command = "$ProgressPreference='SilentlyContinue'; Get-CimInstance Win32_Process | Where-Object {$_.Name -match 'build-lod|Licht|python|Unity|train'} | Select-Object ProcessId,Name,CommandLine,WorkingSetSize | ConvertTo-Json -Compress"
+        # Executable identity is enough to identify co-tenants. Unrelated
+        # command lines can contain session credentials and are not retained.
+        command = "$ProgressPreference='SilentlyContinue'; Get-CimInstance Win32_Process | Where-Object {$_.Name -match 'build-lod|Licht|python|Unity|train'} | Select-Object ProcessId,Name,ExecutablePath,WorkingSetSize | ConvertTo-Json -Compress"
         process = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command], capture_output=True, text=True, check=True)
         result["co_tenants"] = json.loads(process.stdout or "[]")
     return result
