@@ -264,6 +264,33 @@ fn injected_failures_preserve_restart_boundaries() {
     }
 }
 
+#[cfg(feature = "ooc-test-hooks")]
+#[test]
+fn committed_ingest_receipt_cannot_adopt_a_changed_source() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(35, 1, false);
+    let result = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--out-of-core")
+        .arg(&input)
+        .arg(format!("--output={}", fixture.0.join("job.rad").display()))
+        .arg(format!("--job-dir={}", fixture.0.join("job").display()))
+        .env("SPARK_OOC_FAULT", "ingest-receipt")
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(fixture.0.join("job/ingest.json").is_file());
+    let original = fs::read(&input).unwrap();
+    let mut changed = original.clone();
+    let last = changed.len() - 1;
+    changed[last] ^= 1;
+    fs::write(&input, changed).unwrap();
+    let rejected = fixture.operation("job", "--resume");
+    assert!(!rejected.status.success());
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("source identity changed"));
+    fs::write(&input, original).unwrap();
+    success(fixture.operation("job", "--resume"));
+}
+
 #[cfg(all(windows, feature = "ooc-test-hooks"))]
 #[test]
 fn job_object_rejects_commit_before_worker_load() {

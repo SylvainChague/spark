@@ -448,7 +448,13 @@ fn convert(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()> {
         job.save()?;
         let receipt_path = job.root.join("ingest.json");
         let receipt: IngestReceipt = if receipt_path.exists() {
-            read_json(&receipt_path)?
+            let receipt: IngestReceipt = read_json(&receipt_path)?;
+            ensure!(
+                storage::sha256_file(Path::new(&job.manifest.source.path))?
+                    == receipt.source.sha256,
+                "source identity changed after committed ingestion"
+            );
+            receipt
         } else {
             job.discard_uncommitted("canonical.records")?;
             eprintln!(
@@ -555,12 +561,10 @@ fn convert(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()> {
             "validated temporary output changed"
         );
         storage::reject_links(&job.manifest.output)?;
-        // Hard-link publication is atomic and fails if the requested name exists.
-        // The temporary is adjacent, hence on the same filesystem.
-        fs::hard_link(&job.manifest.temporary_output, &job.manifest.output)
+        // Durable no-overwrite publication. The temporary is adjacent, hence
+        // on the same filesystem; a committed validation receipt precedes it.
+        storage::commit_new(&job.manifest.temporary_output, &job.manifest.output)
             .context("cannot publish output without overwriting")?;
-        #[cfg(unix)]
-        File::open(job.manifest.output.parent().unwrap())?.sync_all()?;
     }
     job.manifest.complete = true;
     job.save()?;
@@ -617,6 +621,21 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
         );
         pending.push_back(bucket.id);
     }
+    let remaining_records = job
+        .manifest
+        .buckets
+        .iter()
+        .filter(|b| !job.manifest.subtrees.contains_key(&b.id))
+        .try_fold(0_u64, |n, b| {
+            n.checked_add(b.count)
+                .context("remaining bucket count overflow")
+        })?;
+    storage::require_space(
+        &job.root,
+        remaining_records
+            .checked_mul(2 * Record::size(job.manifest.source.output_sh) as u64)
+            .context("remaining hierarchy scratch estimate overflow")?,
+    )?;
     let mut running = Vec::<Running>::new();
     let mut limited_pids = BTreeSet::new();
     let started = Instant::now();
@@ -909,7 +928,9 @@ fn encode(
         job.manifest.output.parent().unwrap(),
         assembly
             .count
+            .saturating_sub((job.manifest.chunks.len() as u64).saturating_mul(CHUNK_SIZE))
             .checked_mul(64)
+            .and_then(|bytes| bytes.checked_add(16 * 1024 * 1024))
             .context("output size overflow")?,
     )?;
     if job.manifest.chunks.is_empty() && job.manifest.temporary_output.exists() {
