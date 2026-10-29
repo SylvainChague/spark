@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-29T16:54:29.926577Z",
+  "phase": "complete",
+  "asset": "Assets/OocQualification/spark-ooc-pilot-2m.rad",
+  "unity": "6000.5.8f1",
+  "graphics": "Direct3D12",
+  "coordinates": "RDF",
+  "error": "",
+  "timingScope": "Command execution only; may exclude automatic import before MCP execution.",
+  "explicitImportRequested": false,
+  "seconds": 0.002098700002534315,
+  "nodes": 2837818,
+  "chunks": 44,
+  "maxSh": 1,
+  "import_count_before": 5,
+  "import_count_after": 5,
+  "editor_log": "E:/UnityProjects/gsplat-unity-playground-2/Logs/Editor.log",
+  "count_scope": "Full ScriptedImporter completions for pilot GUID fda09a46b4b4c9543a9893082ae84e9a; before 16:54:25Z, after 16:54:44Z"
+}

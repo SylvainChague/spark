@@ -87,8 +87,10 @@ The complete 1.419B-node synthetic output imported into Unity 6000.5.8f1 in
 804.85 s. An unnecessary helper-triggered repeat import also passed in 773.72 s;
 both produced import result `37a2c36d181bc3b443cc997af5b69ca1`. The imported
 asset reports all 21,655 chunks, SH1 and RDF coordinates. The helper now loads an
-existing asset before requesting explicit import; that correction still needs
-its separate reuse check. `unity-import-command.json`, `unity-import-log.txt`
+existing asset before requesting explicit import; its reuse check loaded the
+2M pilot in 0.0021 s without requesting or triggering another import (five full
+pilot imports in the Editor log before and after). `import-helper-reuse.json`,
+`unity-import-command.json`, `unity-import-log.txt`
 and `transfer.json` retain the evidence. Representative rendering is pending
 while a separate active chat changes the Unity consumer. Those consumer changes
 are outside this converter implementation and will be recorded separately if
@@ -143,6 +145,14 @@ parity, worker-count parity and interrupted resume). The CPU release build,
 Linux cross-target check and existing WASM release build passed. Native CI is
 configured but has not been run on the remote service. Linux runtime and large
 Linux benchmarks have not been qualified.
+
+Nine local Python helper tests passed: four for bounded status publication and
+five for encoded RAD comparison. `tools/ooc/compare_rad_payloads.py` compares
+all metadata except the stock producer's timing/provenance comment, then streams
+and hashes every encoded chunk byte. It detects profile changes even when chunk
+bytes match. Run these comparisons outside timed measurements; they do not
+replace the complete native format/graph validator. Whole-file hashes remain
+recorded, including their timing-dependent differences.
 
 ## Outstanding campaign gates
 

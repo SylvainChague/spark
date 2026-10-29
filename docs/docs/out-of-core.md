@@ -163,6 +163,18 @@ checks. Follow the compact receipts under `artifacts/ooc-qualification/` for
 actual results and outstanding gates; source inspection and small tests are not
 large-model performance or visual-quality evidence.
 
+Stock RAD comments include run timings and source provenance. To compare two
+completed outputs while excluding only that comment, run this outside the timed
+measurements:
+
+```powershell
+python tools/ooc/compare_rad_payloads.py --left=reviewed.rad --right=measured.rad --output=payload-parity.json
+```
+
+The helper compares all other metadata and hashes the complete encoded chunk
+stream with bounded buffers. A changed profile or chunk payload fails the
+comparison. Both files still require independent full RAD/graph validation.
+
 `tools/ooc/unity_import_command.cs.txt` is a Unity MCP command template for a
 complete consumer import with a durable JSON receipt. In an idle Editor, pause
 automatic refresh with `AssetDatabase.DisallowAutoRefresh()`, then stage a
