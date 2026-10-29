@@ -1,0 +1,61 @@
+{
+    "at": "2026-10-29T18:20:39.9308609Z",
+    "scene": "Assets/Scenes/Balloon-rad.unity",
+    "asset": "Assets/OocQualification/spark-ooc-824m-6a6d80d.rad",
+    "assetGuid": "6458db2ec1b14c558612842cc39ca5ec",
+    "renderer": "balloon-rad",
+    "graphics": "Direct3D12",
+    "unity": "6000.5.8f1",
+    "sceneDirty": false,
+    "playing": false,
+    "runInBackground": true,
+    "cameraHdr": true,
+    "cameraMsaa": true,
+    "cameraPosition": {
+        "x": -302.79998779296877,
+        "y": 1012.2000122070313,
+        "z": -870.4000244140625
+    },
+    "cameraEuler": {
+        "x": 22.500001907348634,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "rendererPosition": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "rendererEuler": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "rendererScale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+    },
+    "cameraFov": 60.0,
+    "cameraNear": 0.30000001192092898,
+    "cameraFar": 10000.0,
+    "settings": [
+        "SHDegree=1",
+        "Brightness=1",
+        "DebugColorMode=Off",
+        "DebugColorStrength=1",
+        "DebugHighlightDepth=-1",
+        "DebugHighlightRefinementLevel=-1",
+        "DebugRampMaxDepth=32",
+        "SplatDownscaleFactor=0",
+        "GammaToLinear=False",
+        "MipFilter=True",
+        "PixelThreshold=1.5",
+        "EnableFixedFoveatedLod=False",
+        "MaxResidentPages=1024",
+        "MaxSelectedCapacity=15000001",
+        "MaxTraversalPasses=32",
+        "MaxConcurrentChunkLoads=3",
+        "MaxMissingRequests=16384"
+    ]
+}

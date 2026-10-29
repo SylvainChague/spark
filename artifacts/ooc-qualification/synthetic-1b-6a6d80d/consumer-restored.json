@@ -1,0 +1,1305 @@
+{
+  "at": "2026-10-29T18:23:45.171055+00:00",
+  "project": "E:\\UnityProjects\\gsplat-unity-playground-2",
+  "project_commit": "deb12c76391a7b8b12c6cf750c1797e648a9d06d",
+  "package_commit": "ebff21babb3a514c5ac3d655bfef588515154633",
+  "scope": "Runtime, Editor, Assets/Settings and selected ProjectSettings source/configuration; includes existing uncommitted files",
+  "aggregate_sha256": "fea4c9a283ae0c16f7dcd6a7b17adb3da5b9ee35162ab4e1c89d7d34b47fefe0",
+  "files": [
+    {
+      "path": "Assets/Settings/Build Profiles.meta",
+      "sha256": "2ccdb3bfe64cad2b5045201e1fb2f97cf28ae1cb0973eb68e2655533485f7464",
+      "modified_utc": "2026-10-26T17:47:30.899138+00:00"
+    },
+    {
+      "path": "Assets/Settings/Build Profiles/Windows-Diagnostics.asset",
+      "sha256": "ae33d5e0e19934084a8a0f51b4326f213b3698074deb80115dfb3b3a2ca978ba",
+      "modified_utc": "2026-10-26T17:47:31.032808+00:00"
+    },
+    {
+      "path": "Assets/Settings/Build Profiles/Windows-Diagnostics.asset.meta",
+      "sha256": "6cd314aa0d53c43e28d0439734e819d3d178eb3ae6b0a619dac5a23623e160a6",
+      "modified_utc": "2026-10-26T17:47:31.036319+00:00"
+    },
+    {
+      "path": "Assets/Settings/Build Profiles/Windows-Release.asset",
+      "sha256": "4e0ca681b682652545e6ef6aa44b585d9e79480da2a27e1544756c374741a067",
+      "modified_utc": "2026-10-26T17:47:31.047015+00:00"
+    },
+    {
+      "path": "Assets/Settings/Build Profiles/Windows-Release.asset.meta",
+      "sha256": "38433792855b25f332a4efe104a5b098220aae5e2aaa8c0624618539a3d9c8d2",
+      "modified_utc": "2026-10-26T17:47:31.051268+00:00"
+    },
+    {
+      "path": "Assets/Settings/Build Profiles/Windows.asset",
+      "sha256": "51ea481ebc47895b8225fb0c7aa05d3da28e2d1c9713b3c7c7fbc419454acff2",
+      "modified_utc": "2026-10-26T17:47:31.054772+00:00"
+    },
+    {
+      "path": "Assets/Settings/Build Profiles/Windows.asset.meta",
+      "sha256": "8f9a31f3e0acc16dd914e15872949c35542ccceb46d622518eed3d63bc4b5803",
+      "modified_utc": "2026-10-26T17:47:31.063515+00:00"
+    },
+    {
+      "path": "Assets/Settings/DefaultVolumeProfile.asset",
+      "sha256": "463776c51ae49d4fef980e8fd268081b2f505610d79315003faae1acff8f4115",
+      "modified_utc": "2026-10-26T17:47:30.909009+00:00"
+    },
+    {
+      "path": "Assets/Settings/DefaultVolumeProfile.asset.meta",
+      "sha256": "efbcb026cee6b8e32fdf27018c06b0515296a6ccbb43969e792fea270310700a",
+      "modified_utc": "2026-10-26T17:47:30.919061+00:00"
+    },
+    {
+      "path": "Assets/Settings/Mobile_RPAsset.asset",
+      "sha256": "2d5182d2b8884ac88bc6ed033a0a722c23cfb15a7bc8b7daa38db37227bafd09",
+      "modified_utc": "2026-10-29T11:32:34.422145+00:00"
+    },
+    {
+      "path": "Assets/Settings/Mobile_RPAsset.asset.meta",
+      "sha256": "53ea46647712c615fd1a3f2e0dddfa8559eeedc649e9a1dbf93ff913de28544c",
+      "modified_utc": "2026-10-26T17:47:30.953099+00:00"
+    },
+    {
+      "path": "Assets/Settings/Mobile_Renderer.asset",
+      "sha256": "aa93274c9521fa941170becec9e87c5fa36b8587eefd5eeb5c0eed0d1d4b1dbe",
+      "modified_utc": "2026-10-26T17:47:30.922729+00:00"
+    },
+    {
+      "path": "Assets/Settings/Mobile_Renderer.asset.meta",
+      "sha256": "a148ee2b4987b05b8ff7ae5f9bf84916184f77aefddc821dceb551f5a69f8179",
+      "modified_utc": "2026-10-26T17:47:30.933318+00:00"
+    },
+    {
+      "path": "Assets/Settings/PC_RPAsset.asset",
+      "sha256": "51b7340e4bdf04e4bdbe985a46e8614835086953b1c96569bb04654ea5533676",
+      "modified_utc": "2026-10-29T11:32:34.492772+00:00"
+    },
+    {
+      "path": "Assets/Settings/PC_RPAsset.asset.meta",
+      "sha256": "bb469b9b6f318e9e9bed29c3b2e73e79371c04743c6f95dd6603941f1cd3e53e",
+      "modified_utc": "2026-10-26T17:47:30.988636+00:00"
+    },
+    {
+      "path": "Assets/Settings/PC_Renderer.asset",
+      "sha256": "e164f46e9ad674e9c15d454cc8489af6a161714cee25ca0374111771da829474",
+      "modified_utc": "2026-10-26T17:47:30.965237+00:00"
+    },
+    {
+      "path": "Assets/Settings/PC_Renderer.asset.meta",
+      "sha256": "b5df8ddb2708c6ed4c133a5ff9ee95a75cc20e4ee3ed6181366a61aedbaf31ec",
+      "modified_utc": "2026-10-26T17:47:30.974413+00:00"
+    },
+    {
+      "path": "Assets/Settings/SampleSceneProfile.asset",
+      "sha256": "a8677d4bac051d24caa11cd622e39f968155ee277bfce132274f1de225692fe9",
+      "modified_utc": "2026-10-26T17:47:30.991639+00:00"
+    },
+    {
+      "path": "Assets/Settings/SampleSceneProfile.asset.meta",
+      "sha256": "2e23abc214069f0adbf2b2207f1db54be7876629ec2a3681d0f4aa5b61622ef0",
+      "modified_utc": "2026-10-26T17:47:30.995157+00:00"
+    },
+    {
+      "path": "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
+      "sha256": "5788c850ad5c40596b39189e6555872c9b8f4cfd363f9afb348e9e7cd7ddc871",
+      "modified_utc": "2026-10-29T11:32:34.565480+00:00"
+    },
+    {
+      "path": "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset.meta",
+      "sha256": "f61661d8bc8dbe531daf09f6211ef978c7ba145c9207c8e76524396ae0722d7c",
+      "modified_utc": "2026-10-26T17:47:31.022024+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/AssemblyInfo.cs",
+      "sha256": "7ea1e4fdef7d675a23bc7259876b823ff199e6c0797d564bd8e675d34207b94f",
+      "modified_utc": "2026-10-26T13:37:56.715115+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/AssemblyInfo.cs.meta",
+      "sha256": "38857d5cd262286b4d66f8faee955bdda6db61e4b50fcbb8778d59e9ed6334ce",
+      "modified_utc": "2026-07-29T11:10:46.550966+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Gsplat.Editor.asmdef",
+      "sha256": "e87a7b62722c6d553f3a255a8551b9184c7c3ef87a16279b8e0b80ec01b86d03",
+      "modified_utc": "2026-07-29T11:10:46.550966+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Gsplat.Editor.asmdef.meta",
+      "sha256": "730ff593bab708ff844540e28d46720d4ed148cd8be949520f0336208c275e8d",
+      "modified_utc": "2026-06-22T11:53:03.864196+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatAssetEditor.cs",
+      "sha256": "904597805f416a10e71811d3768f7a2ae60b4202981c1ef4cad23c2c163bbbcd",
+      "modified_utc": "2026-10-28T17:41:08.804571+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatAssetEditor.cs.meta",
+      "sha256": "6192c56d4c3c35d8aa455ed19ce377305879d5ff80d342b9c197adccb93c3c79",
+      "modified_utc": "2026-06-24T09:15:29.291809+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatImporter.cs",
+      "sha256": "adda3f4bab04c67cfa181e11f3fc7b6f16f50ae214915f1ce65f4b848425eb49",
+      "modified_utc": "2026-10-28T17:41:08.806089+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatImporter.cs.meta",
+      "sha256": "58de85611caa4fc5e2e5b8222cf3eea1b14f630e4a63cf5ad94ed57a4c8a79f8",
+      "modified_utc": "2026-06-22T11:53:03.865714+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatImporterEditor.cs",
+      "sha256": "0d6d05ecf7cb5ba837b0b8498010454c094db93cc653d85443a9354a71d52397",
+      "modified_utc": "2026-06-22T14:51:48.813388+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatImporterEditor.cs.meta",
+      "sha256": "58168bcae7b4027f7e2fb77a8fdcfc09274ac4f2f884cfdfa77a018f387ed56c",
+      "modified_utc": "2026-06-22T11:53:03.865714+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatRendererEditor.cs",
+      "sha256": "c0f68cd908b7b84e4e9a8ccf3c8f3bee78107082549cb95abbaa146f985b81f4",
+      "modified_utc": "2026-06-26T09:19:20.835236+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatRendererEditor.cs.meta",
+      "sha256": "478be46fa40bf4eae8174d984a1d37d28abfd6cf3a6ee3fb18723ddd468dc7a1",
+      "modified_utc": "2026-06-22T11:53:03.865714+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatSettingsProvider.cs",
+      "sha256": "710e1a491a968b870fd5c020e6531d5d65e674d4e5b8546e24a35a6757d8fcae",
+      "modified_utc": "2026-07-29T11:10:46.552500+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/GsplatSettingsProvider.cs.meta",
+      "sha256": "627f72db43c5b703e181530f086c824c2a895a5d6500847a6a8afe2bfa988e93",
+      "modified_utc": "2026-06-22T11:53:03.866712+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import.meta",
+      "sha256": "e22e3129f9e4b2015d2c7821ae3c0a4ca70d3f9210829443fb0e0a512e003a7b",
+      "modified_utc": "2026-06-23T13:28:51.569472+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/BinaryImportReader.cs",
+      "sha256": "6e9ac967f6fb3723328e5213b9721ff8799eaabe5cc651f483a97fbe82c56910",
+      "modified_utc": "2026-06-23T13:28:51.569472+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/BinaryImportReader.cs.meta",
+      "sha256": "e7de46943ea595651b0ce2d52df3f72f348d853cd0de58e7177d7670b8fefd3c",
+      "modified_utc": "2026-06-23T13:28:51.570472+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/PlyImporter.cs",
+      "sha256": "57c12679578071ec6dbc7bd996b722735d85ea3cca2bdda3a400d11c30ba245b",
+      "modified_utc": "2026-10-28T17:41:08.807634+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/PlyImporter.cs.meta",
+      "sha256": "8569416e95ca2d3b87663d125b10f272559b5360620d36b13ea33985315aadbb",
+      "modified_utc": "2026-06-23T13:28:51.571471+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/SparkPacker.cs",
+      "sha256": "2ebc9c25c4f037c43f1a4c302895d537a38194b918e6c927f7b0ba944a2be186",
+      "modified_utc": "2026-10-28T17:41:08.807634+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/SparkPacker.cs.meta",
+      "sha256": "e62eb5b6f8548d1765937cdcf6eb4daadd0ab9192dd94843356cf530f4ac0748",
+      "modified_utc": "2026-06-23T13:28:51.573483+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/SpzImporter.cs",
+      "sha256": "cac8f3e065a5a832c6477008060fad3282e90a44c6451f7a4bdf3e345f92f6cb",
+      "modified_utc": "2026-10-28T17:41:08.809167+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/SpzImporter.cs.meta",
+      "sha256": "014e1f9f7da3cb48139bb944a66d7a7373cf3782cb7ae8eef5e156bf4eb5b2ce",
+      "modified_utc": "2026-06-23T13:28:51.575521+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/SpzLoader.cs",
+      "sha256": "fd983399ed5df1d6135978c02c8d2b161c46d3e144bf66c6f332d9a64f8dc69e",
+      "modified_utc": "2026-06-24T07:19:05.253742+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Import/SpzLoader.cs.meta",
+      "sha256": "e3c65299e71cdb05d66224160e3c6cd8ea707b4a75a4f3d5287ccd93acd5fd4a",
+      "modified_utc": "2026-06-23T13:28:51.577041+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Plugins.meta",
+      "sha256": "f204bb9f24c5111a6121696b18a631e8150b90094d7b3d409aadc0f9dbaa1761",
+      "modified_utc": "2026-06-23T15:26:46.738280+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Plugins/ZstdSharp.meta",
+      "sha256": "43439f77ede463b6a874d044bf1051cd5e8587ac730d2f595912e745e6df1aaf",
+      "modified_utc": "2026-06-22T11:53:03.882114+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Plugins/ZstdSharp/Gsplat.ZstdSharp.asmdef",
+      "sha256": "d8715a1dc9c1a942d32050515520419c8beefd676e035e007448a12960ff8be6",
+      "modified_utc": "2026-06-23T15:26:46.739286+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Plugins/ZstdSharp/Gsplat.ZstdSharp.asmdef.meta",
+      "sha256": "c94340120ab25746b08e3a0a1ea41f2adec7ee321e9fb0e57b846f381b4c2efc",
+      "modified_utc": "2026-06-22T11:53:03.882114+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Plugins/ZstdSharp/System.Runtime.CompilerServices.Unsafe.dll.meta",
+      "sha256": "6b1a42e4ad4a587ad1cdb350a24ad1cb2905e7327f1c8a94cbf5858cb7335a03",
+      "modified_utc": "2026-06-23T15:26:46.740996+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Plugins/ZstdSharp/ZstdDecoder.cs",
+      "sha256": "441a3542bc231a3346ebab9ee6ab4815882e7670c8647c3bf2033fae98efbf77",
+      "modified_utc": "2026-06-22T11:53:03.883633+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Plugins/ZstdSharp/ZstdDecoder.cs.meta",
+      "sha256": "991f45002fd7a6f34bade76378a6d7fa9e961ef06c0ddfd1a80d27627603b631",
+      "modified_utc": "2026-06-22T11:53:03.884639+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Plugins/ZstdSharp/ZstdSharp.dll.meta",
+      "sha256": "78103f8273fd09ccb8d29e5350e2e29065a33ab0819c55db53cf3e44938610a6",
+      "modified_utc": "2026-06-23T15:26:46.739286+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad.meta",
+      "sha256": "1a056cb04f5a3bc4e03b64855b8ab3ccd17a8916a72b77bbb57e912415e37657",
+      "modified_utc": "2026-07-07T08:07:21.117777+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadBuildLodImportData.cs",
+      "sha256": "e2dba66960f775138ad8a000b4f9219ba4203156c6723a1c73f0594db0342e9f",
+      "modified_utc": "2026-07-29T11:10:46.553506+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadBuildLodImportData.cs.meta",
+      "sha256": "f064b0450e74d181203aa9e974b187cef02089c3c87f189f41fa7a711343fcce",
+      "modified_utc": "2026-07-29T11:10:46.554010+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadHeaderDataModels.cs",
+      "sha256": "b97d44c7bf899207173793876c7fd9fc0580146771339b52f78274ab105c4bed",
+      "modified_utc": "2026-07-29T11:10:46.554010+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadHeaderDataModels.cs.meta",
+      "sha256": "10a5860e3109f2f3662f750423233c85c0241dd7bf5890c704ea126726f9fc1e",
+      "modified_utc": "2026-07-29T11:10:46.554010+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadHeaderReader.cs",
+      "sha256": "d12adf0d2e6f88feb2d40606aa512a86db47c03842d2038133ac05870f6157e0",
+      "modified_utc": "2026-07-29T11:10:46.555016+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadHeaderReader.cs.meta",
+      "sha256": "34daf933669e4f805491a709b7136a8e50d0580083a6ac28e145240ccb381347",
+      "modified_utc": "2026-07-29T11:10:46.555520+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadImportBoundsScanner.cs",
+      "sha256": "b66f0c3ba3382bcd162c5b80edff371c23d3fce354e2f33bc10e43a5ecc06f8b",
+      "modified_utc": "2026-10-29T16:08:19.368438+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadImportBoundsScanner.cs.meta",
+      "sha256": "d251110bef469d2e5af0a95c1d92fedf212ffa29f10e5bd3794bfdee0a74f365",
+      "modified_utc": "2026-07-07T08:07:21.119777+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadImportProfile.cs",
+      "sha256": "9ccad1cff4dbc7e1ff21a11e646167be75b3e282637342ae8d87f9359c4af3f1",
+      "modified_utc": "2026-10-28T13:41:39.913595+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadImportProfile.cs.meta",
+      "sha256": "4120cfb210a3305504d5444a1143efd9d8741d14d040bef09c053da01f06e6dd",
+      "modified_utc": "2026-10-28T13:41:39.920134+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadRefinementBuilder.cs",
+      "sha256": "e4297cbc689a26266bf5a44c0791f3fa84d167497a1b9fd0255cd03e057f7271",
+      "modified_utc": "2026-10-29T16:38:30.919940+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadRefinementBuilder.cs.meta",
+      "sha256": "80fa8466ff8e8f36e4810c6c9a0d5f659ef18db1cfe2741e46918b55891beb23",
+      "modified_utc": "2026-10-29T16:10:02.181628+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadStreamImporter.cs",
+      "sha256": "6228ce91c3fca3668d3bc12d33826ed44fa0614f78ec933d87feafa5f50a4422",
+      "modified_utc": "2026-10-29T16:27:51.073686+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadStreamImporter.cs.meta",
+      "sha256": "78902b085fb82577520a4b50f62cf8ece4efdc52d71a7720a3e575a127a31813",
+      "modified_utc": "2026-07-07T08:07:21.122777+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadStreamImporterEditor.cs",
+      "sha256": "b46da560de7a24c4eb3adbffb48205e6280f14e8eede9c433ccc715badc4d699",
+      "modified_utc": "2026-10-29T16:15:52.938040+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadStreamImporterEditor.cs.meta",
+      "sha256": "466058b3871626ad4d4edd85be1d31ea9f79f177febd47c0c8636417db669fa1",
+      "modified_utc": "2026-07-07T08:07:21.123778+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadStreamRendererEditor.cs",
+      "sha256": "c3bdaa35d1e4c33f0b101628e214fb8b5f34beb9a00d3e9cc513114c094f26f9",
+      "modified_utc": "2026-10-29T16:12:06.568604+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadStreamRendererEditor.cs.meta",
+      "sha256": "e9511cb1357bf4087de4a8c16860d48632d2741e5aa3aa321d65db9deb402cfd",
+      "modified_utc": "2026-07-30T06:17:01.819832+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadStreamingAssetsBuildProcessor.cs",
+      "sha256": "83e5f23961a9c94782efe58a00db25ef55dfb876203637b925cccda47c9241b4",
+      "modified_utc": "2026-10-29T16:12:08.125747+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Editor/Rad/RadStreamingAssetsBuildProcessor.cs.meta",
+      "sha256": "93f11a13c398ae2eac1e95ad3f73e93dbb8c7c3dd2903c29dff50883c3a442b6",
+      "modified_utc": "2026-07-29T11:10:46.558053+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/AssemblyInfo.cs",
+      "sha256": "053e100c33eaa5bd51c0500d45fc11fc2e3498aa2883017b0e84031a57d89ed5",
+      "modified_utc": "2026-10-26T13:37:56.721078+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/AssemblyInfo.cs.meta",
+      "sha256": "c06509a058438262286eb5b0daffd3da4aa73f03af923f41f99b6a5b335a61d6",
+      "modified_utc": "2026-06-23T13:13:30.364348+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Gsplat.asmdef",
+      "sha256": "21198c4fe35a122b55d6b424eda3062f8e06f1c11fcb600be9f2b722afbda92d",
+      "modified_utc": "2026-10-26T17:47:31.329881+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Gsplat.asmdef.meta",
+      "sha256": "95ca98f1fe2453683605b327deffd5f0973773063b27dc4f7605048a67e90430",
+      "modified_utc": "2026-06-22T11:53:03.867712+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatAsset.cs",
+      "sha256": "9fa4579d2a311644e5725649baadd71e65b88530c0ca06515fde33eb9c65240b",
+      "modified_utc": "2026-10-28T17:41:08.828353+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatAsset.cs.meta",
+      "sha256": "0b4a771f3c15b423c1721f01c14c3dfc334359cd3108d08dd3676f6646201ce4",
+      "modified_utc": "2026-06-22T11:53:03.869219+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatRenderer.cs",
+      "sha256": "897f61d1af5593605076bfc5b549e068223b2a97819c4e523d82e2cc430509b0",
+      "modified_utc": "2026-08-08T17:29:43.214658+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatRenderer.cs.meta",
+      "sha256": "aeafcc3a26ae85ec37aac0c6fcc4bdfdbc9acee931e5b116652157b79f4eb113",
+      "modified_utc": "2026-06-22T11:53:03.873447+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatRendererImpl.cs",
+      "sha256": "9304db00fde4893787121d319337a10249f18efceb9ab1cbd2d0d87d355c9cfb",
+      "modified_utc": "2026-10-28T17:41:08.829898+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatRendererImpl.cs.meta",
+      "sha256": "7548006473b9b5e46ee513ebe327c9bc5bd4d389d08aa5916c27212e48446744",
+      "modified_utc": "2026-06-22T11:53:03.873953+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatResource.cs",
+      "sha256": "0a9bccddc8d3111093a6a3d51340d43e37ac0fb8678371e829b2017cd5648594",
+      "modified_utc": "2026-10-28T17:41:08.829898+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatResource.cs.meta",
+      "sha256": "64627b6b9a669160a1bd7640e8d8b983bcf33f5954f6bb2adba6c443328e1811",
+      "modified_utc": "2026-06-22T11:53:03.874961+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatRuntimeResources.cs",
+      "sha256": "c930ff51dd1668b6f5845e87423fe57304a09ec3eaf2cccd7a34dcfe826c096d",
+      "modified_utc": "2026-08-02T14:06:50.894971+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatRuntimeResources.cs.meta",
+      "sha256": "1c02b3aa7152bd1070cf94fbe7a390fbec7dcf217f7829fcbcf94d632de9ecb8",
+      "modified_utc": "2026-06-25T16:09:49.015763+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatSettings.cs",
+      "sha256": "4dbabefa88c077a10c32550067808eaf8e8bd35e7987bd19aab88914a2c35d65",
+      "modified_utc": "2026-07-29T11:10:46.560605+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatSettings.cs.meta",
+      "sha256": "c2284301e995dfef5f12655dbc33886278755ff5e3164e5f8a2cb15ba099aa82",
+      "modified_utc": "2026-06-25T15:03:02.206603+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatSortPass.cs",
+      "sha256": "8ceacda40451bfc361a8504c3e3fd9211a860ddfacbb3b8bfe09268a6b1ab2c2",
+      "modified_utc": "2026-06-26T04:51:38.483071+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatSortPass.cs.meta",
+      "sha256": "b34b0c629fb92f032b33b7466470513b3aca2da8b463298b73398ca72ecce659",
+      "modified_utc": "2026-06-22T11:53:03.876961+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatSortState.cs",
+      "sha256": "2dc959ed13fabdb1d80f5a2c7b9b5631a716f454ec3c6bf2aeb34acf2d9b14f8",
+      "modified_utc": "2026-06-24T14:15:49.741258+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatSortState.cs.meta",
+      "sha256": "207446fdb6d517e10cb23a836c575b02bdd52123f45041fb06cd620eb3b8f2f6",
+      "modified_utc": "2026-06-24T10:01:03.722587+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatSorter.cs",
+      "sha256": "b3756fa9a9e7e0ffa11a669d113cbc5b33214728c90d7ba2758fed8ef02851c7",
+      "modified_utc": "2026-06-26T05:00:44.154771+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatSorter.cs.meta",
+      "sha256": "5c08b0646626cec9c6268d3833baa2f96152ca2a4ae088ce35331270e6151ed9",
+      "modified_utc": "2026-06-22T11:53:03.877960+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatUtils.cs",
+      "sha256": "d09ef735908f675cc539d25b01a7e3afebbf5900df99cd29152139d86ae6e8fa",
+      "modified_utc": "2026-06-26T10:17:54.842247+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/GsplatUtils.cs.meta",
+      "sha256": "667205273e2491a589acd45c894db041da582a81568b159433dc3f694f64e336",
+      "modified_utc": "2026-06-22T11:53:03.878959+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Materials.meta",
+      "sha256": "09a9718558d7fe4f8314b17fc921662c62dd44c86cdad288bf6b6331de7ff85d",
+      "modified_utc": "2026-06-22T11:53:03.878959+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Materials/GsplatSpark.mat.meta",
+      "sha256": "e150a8d57fa7fc5f69798a2c75c44cf936e703dd9a5ef2c4f8de3343aa2138dd",
+      "modified_utc": "2026-06-22T11:53:03.880104+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Materials/RadStream.mat.meta",
+      "sha256": "b399132a0c68b5706f37b47efa26391c29e6cbd0f780a1a598b5ebad33e86062",
+      "modified_utc": "2026-07-07T08:07:21.128778+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins.meta",
+      "sha256": "915b85ba3cf716efb51386ccc3305cab861100b3a96bf54379bc1d9f3c171e11",
+      "modified_utc": "2026-07-07T08:07:21.128778+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/QuestFeedback.meta",
+      "sha256": "c9cd8e9ea88765e0815bd0d90aa17b1eebe0719f47bae919fa4b01968a3cf1f8",
+      "modified_utc": "2026-10-26T13:37:56.722163+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/QuestFeedback/Android.meta",
+      "sha256": "13a8d44e05eea76440f9013e995c8890eef434ab5ddff5bbb5cf8ff7b0ced771",
+      "modified_utc": "2026-10-26T13:37:56.722701+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/QuestFeedback/Android/arm64-v8a.meta",
+      "sha256": "d06d8a2cf480724901e6e8fe824a019e67ebc7ddae6eab99a977853d0f39754d",
+      "modified_utc": "2026-10-26T13:37:56.723784+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/QuestFeedback/Android/arm64-v8a/libGsplatQuestFeedback.so.meta",
+      "sha256": "70bd60e08e371a456670fec8f04ddc18be5b75cf35ee247255dab9f9b7e5e7dd",
+      "modified_utc": "2026-10-26T13:37:57.195155+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz.meta",
+      "sha256": "d979b786a6a0bc7c3368735e7ec5e6f7ae1e84504fed9d95fcc1be79497164e1",
+      "modified_utc": "2026-07-07T08:07:21.130282+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/Android.meta",
+      "sha256": "33e36cc6193cff10eafe8bfa0a2a22eae3c1cd327f95559c6e4d63703477cd99",
+      "modified_utc": "2026-10-26T13:37:57.195683+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/Android/arm64-v8a.meta",
+      "sha256": "004f4b74e902dc6d0c30da7cc20392a53701e528f0fd0c781bbbe854d28f30ab",
+      "modified_utc": "2026-10-26T13:37:57.196213+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/Android/arm64-v8a/libGsplatRadMiniz.so.meta",
+      "sha256": "8bc88782d5e1c13992bd566754af666832404d6e83bfca7e1724723c8dc1d851",
+      "modified_utc": "2026-10-26T13:37:57.206112+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/CMakeLists.txt.meta",
+      "sha256": "b43f14211e778e7046be0c3fe50c6999279317af28abc608d04f06c8bd9d6e16",
+      "modified_utc": "2026-07-07T08:07:21.131288+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/GsplatRadMiniz.c.meta",
+      "sha256": "2ef4a814fd2fdef37c3368bb59ad7582b1a6b5234058484e6aa3f1fe6390d21d",
+      "modified_utc": "2026-07-07T08:07:21.132288+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/Windows.meta",
+      "sha256": "8fe8b566d86cf287026bbedd16f743c5bec83a530e7dd1ded54a7938da195282",
+      "modified_utc": "2026-07-07T08:07:21.133288+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/Windows/x86_64.meta",
+      "sha256": "6e7b5cf44856702d026e9eb038d54ddd511f5b7164016471c2c17901b41bbf6e",
+      "modified_utc": "2026-07-07T08:07:21.133288+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/Windows/x86_64/GsplatRadMiniz.dll.meta",
+      "sha256": "f3f7bb5583ba2e556da73867ebf5f8da84628f5a926ea21a96bf610b241120e8",
+      "modified_utc": "2026-08-09T09:55:57.302696+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/build_android_arm64.ps1.meta",
+      "sha256": "08f3c927f7df9e3d4bc523ba7a46ec77520a0daed482d8e6051091daef16f797",
+      "modified_utc": "2026-10-26T13:37:57.207181+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/build_windows_x64.ps1.meta",
+      "sha256": "4d6bec3f834405c75bd76fec2664b6ae83ac9e65899d1069390adbcdb4de5a32",
+      "modified_utc": "2026-07-07T08:07:21.137288+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/miniz.h.meta",
+      "sha256": "6142a47b8b8577fe025896614d199bd3f148cee160999f3f11f44ece5ef9e4af",
+      "modified_utc": "2026-07-07T08:07:21.137288+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/miniz_common.h.meta",
+      "sha256": "5e158160292fc15aa3deb7afd00d2f612668c9ab720b16aeb9616fccf905b260",
+      "modified_utc": "2026-07-07T08:07:21.139309+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/miniz_export.h.meta",
+      "sha256": "fea8d4de2ad9e7a462a1d15be17ddd9ff121067883be80791bf546f036d152b3",
+      "modified_utc": "2026-07-07T08:07:21.140315+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/miniz_tinfl.c.meta",
+      "sha256": "c7ef76e8d3a170445fad447d1438e0e11e2a2f698cb994d97be9a14b304b5978",
+      "modified_utc": "2026-07-07T08:07:21.141891+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Plugins/RadMiniz/miniz_tinfl.h.meta",
+      "sha256": "b5ab99e04f6004792724b65c832fc600caedaf286aa6da45c3fb5f4d6e7cadb0",
+      "modified_utc": "2026-07-07T08:07:21.142888+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad.meta",
+      "sha256": "11500479b647d6973177f7b6a3b7e716b1a07ccb9a8663fc9ccaee06011f85d9",
+      "modified_utc": "2026-07-07T08:07:21.143888+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/IRadFeedbackTransport.cs",
+      "sha256": "77762257a99651460fa665ef9dc961a146696d537374112cab25a5ba3955aefb",
+      "modified_utc": "2026-10-26T13:37:57.208236+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/IRadFeedbackTransport.cs.meta",
+      "sha256": "2615693ea19ad2aaf0e118d01f7df0ef11acee6e662bc734f5e4e68012962fb2",
+      "modified_utc": "2026-10-26T13:37:57.208236+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native.meta",
+      "sha256": "cf70379057d9f8dbf8d82cb22f41b0c150f60fafd1a359e22f6e82b27d311309",
+      "modified_utc": "2026-07-07T08:07:21.144889+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/AssemblyInfo.cs",
+      "sha256": "569d11ca045f0fac380855f56dfe9f1816ab726ee49cd5ced999a298b4fd2143",
+      "modified_utc": "2026-10-26T13:37:57.209306+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/AssemblyInfo.cs.meta",
+      "sha256": "e97c1cfcd782aeeea60769eafe565d625c72cd347cf7f8bce6de75871875c264",
+      "modified_utc": "2026-07-07T08:07:21.145888+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/Gsplat.Rad.Native.asmdef",
+      "sha256": "3b6fbdea0837fe579d7bd19cac9cfc69cd4c18ff29edf0841402b05d87e3b2d5",
+      "modified_utc": "2026-07-07T08:07:21.146888+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/Gsplat.Rad.Native.asmdef.meta",
+      "sha256": "f26e01fd8bbec791db041d8caa21e3342707da27de30ca9eb4b144e30ecd1c83",
+      "modified_utc": "2026-07-07T08:07:21.146888+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/RadInflateStatus.cs",
+      "sha256": "23a59dead33bb325a8eec83ac7cef045be16f9f76a3cabd04d87e810e7cfe1ee",
+      "modified_utc": "2026-07-07T08:07:21.146888+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/RadInflateStatus.cs.meta",
+      "sha256": "ae1d854541dc748375515423a445777378b112d300ecf21e5606d2985975777a",
+      "modified_utc": "2026-07-07T08:07:21.147888+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/RadNativeAsyncRead.cs",
+      "sha256": "decf09149ecea1326a8ef95001aab4fa85c17f9e188550f1c8185ec7285f8e4a",
+      "modified_utc": "2026-07-29T11:10:46.561117+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/RadNativeAsyncRead.cs.meta",
+      "sha256": "b0faad6807404c0a6d87c4d28c80abf48bf0db68be999244125320e72163a36f",
+      "modified_utc": "2026-07-29T11:10:46.561117+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/RadNativeInflate.cs",
+      "sha256": "044e291a842ca7d366b94188483382e5bd7e0d5606d93ee1084c94773bd7dc90",
+      "modified_utc": "2026-07-07T08:07:21.148888+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Native/RadNativeInflate.cs.meta",
+      "sha256": "d619876035495d74472a8fa851e9588d0808c8d079ec186a66b6d887fef8a714",
+      "modified_utc": "2026-07-07T08:07:21.148888+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadAcceptanceDiagnostics.cs",
+      "sha256": "4929226203b66dde382dbecc6ca3a087f121856a84278abe18a9e6d0456b65f1",
+      "modified_utc": "2026-10-09T08:26:36.321125+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadAcceptanceDiagnostics.cs.meta",
+      "sha256": "f6957c986d704832bb60958fa7945baf0a93fcc4d90f37034ea48b577f45a3c6",
+      "modified_utc": "2026-10-09T08:26:36.321125+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadAdaptiveCapacityController.cs",
+      "sha256": "5439e4371e701c0f4f915e0e09838e0377aacbed236fca55298aa0919c8bce2f",
+      "modified_utc": "2026-10-09T08:26:36.322632+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadAdaptiveCapacityController.cs.meta",
+      "sha256": "1f384d7967ae1e0d12bf8a65fbf558713538e50671839f45d7c9e07891b204a6",
+      "modified_utc": "2026-07-30T06:17:01.822344+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadBuildLodData.cs",
+      "sha256": "5a04e31cec1bbed06a6444a96b966a2d3e3ffe3427f03b86b4480a5505b12450",
+      "modified_utc": "2026-07-29T11:10:46.562646+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadBuildLodData.cs.meta",
+      "sha256": "805674001aa9d5116a46ae57b0daa8be9e6db4796fe64849d4fc61c4bfde8de7",
+      "modified_utc": "2026-07-29T11:10:46.562646+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadChunkTranscoder.cs",
+      "sha256": "26294675ec74e79599b1ccc5598eed1eb0fba1d4fdd28e808acd9e8fd6847b2f",
+      "modified_utc": "2026-10-28T17:41:08.832456+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadChunkTranscoder.cs.meta",
+      "sha256": "c17db921438bbe9edf770c4e48659d55b8e8e4f370d33c741e4886c2df610788",
+      "modified_utc": "2026-07-29T11:10:46.562646+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadChunkWorkerBuffers.cs",
+      "sha256": "9cd4e492d9aa53dbefc8601bd039219b564881e7fe8f8c9dc7a03d04c8ca254d",
+      "modified_utc": "2026-10-28T17:41:08.833900+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadChunkWorkerBuffers.cs.meta",
+      "sha256": "9f0ef01cda2f9b18a4fb6d8f83c106e5cf89d38058d59cd85d831a030ed576cb",
+      "modified_utc": "2026-07-29T11:10:46.564687+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadDebugColor.cs",
+      "sha256": "d36ceee9b1bd129b88219728459741cfe4a30f4a0cd909506a1a8a0b0ade18e6",
+      "modified_utc": "2026-10-29T16:10:24.713272+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadDebugColor.cs.meta",
+      "sha256": "5c66c9f8fc8cbc9452d262e6137b0a728f83bb2466cec7106161afcd08d24ea7",
+      "modified_utc": "2026-10-29T09:18:46.004718+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadDebugColorBuffer.cs",
+      "sha256": "7531a900d8f05b8c6d0ebc34e5e92d90511161694afc054991a1bd756c3305b9",
+      "modified_utc": "2026-10-29T16:09:44.401766+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadDebugColorBuffer.cs.meta",
+      "sha256": "23a6a23d36d5b003164f4b61f5144187213fd165e8cf6a7c809b2549f6520216",
+      "modified_utc": "2026-10-29T09:18:46.004718+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadFeedbackDiagnosticSample.cs",
+      "sha256": "42deac7ade1bc78eb9c9b18ab0304e6bda69e4797c7443bf6d6e78baa4210fe8",
+      "modified_utc": "2026-10-26T13:37:57.210398+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadFeedbackDiagnosticSample.cs.meta",
+      "sha256": "2c92beaf61b8547b3cb30be9b0d3a6d786121c052f85d2b822154da80ffdef8e",
+      "modified_utc": "2026-10-26T13:37:57.210925+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadFixedFoveatedLodProfile.cs",
+      "sha256": "16db684afdc7e49b7a24fb298efcf1e8b9561e03a03049aafac85c5a9e20437e",
+      "modified_utc": "2026-10-09T08:26:36.322632+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadFixedFoveatedLodProfile.cs.meta",
+      "sha256": "edff0ed786f4bf006738cc79fe13e37bf6e98897b9d827141b2d1af65e897bbe",
+      "modified_utc": "2026-10-09T08:26:36.322632+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuMemoryEstimator.cs",
+      "sha256": "292a816f18183f71e325fc18503b3cd089fe47fb71f3667d3cec0aceed858fdd",
+      "modified_utc": "2026-10-29T16:11:19.637706+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuMemoryEstimator.cs.meta",
+      "sha256": "f8a44926f47be8da8255ab5efc054ca463b41a9be3b4d82a21e0447f90a8165a",
+      "modified_utc": "2026-07-29T11:10:46.565200+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuProfilerSamples.cs",
+      "sha256": "03f8307e9baf4966d499a09c58038ad2a5a92d5d1d0715f8eb7d94947d3fd938",
+      "modified_utc": "2026-10-09T08:26:36.324331+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuProfilerSamples.cs.meta",
+      "sha256": "b0c07c29fe290e244f2f1b2f73da2073c40323c932688555b6f68c62dfc0e40f",
+      "modified_utc": "2026-07-29T11:10:46.565200+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuSortIndirectPass.cs",
+      "sha256": "8f048e69fa8b58a08262b999db8eafbb5d220fe30b66cefba9be2c8ca05db0f4",
+      "modified_utc": "2026-10-26T13:37:57.213034+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuSortIndirectPass.cs.meta",
+      "sha256": "d2b9d8a7d201c33bf03108562895c68b485d565977319970ffe80abc0f47ae71",
+      "modified_utc": "2026-07-08T07:47:07.155982+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuTraversalPass.cs",
+      "sha256": "589ef3bb029044a9404e510e23643ff1acad2da0dbbca3f333b7208ec1cc301d",
+      "modified_utc": "2026-10-29T09:22:56.108158+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuTraversalPass.cs.meta",
+      "sha256": "86684da03259ba5cf69addb403ddb107baf75e78eb3189e09fe6d4e6c8274dd6",
+      "modified_utc": "2026-07-07T14:58:08.250621+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuUseFence.cs",
+      "sha256": "3d84c28fd27773883628fab50d9ce4746cffa2a26f75b9df5c6115ff73981825",
+      "modified_utc": "2026-10-26T13:37:57.214083+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadGpuUseFence.cs.meta",
+      "sha256": "3c20970560945c16cfc7b883e2eecc32548e18978d64b98d1ef2519b6373941e",
+      "modified_utc": "2026-10-26T13:37:57.215621+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadLodWorkingSet.cs",
+      "sha256": "95d14547d1f21ed351c5beaab14f76b0e915a4caf272dfaec6ae6d30ac1d2ba7",
+      "modified_utc": "2026-10-26T17:47:31.222504+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadLodWorkingSet.cs.meta",
+      "sha256": "ca1a3b24b67369d714928a4c2d0109e3434b9b0abc477313c0779073cbc60d50",
+      "modified_utc": "2026-07-07T14:58:08.252624+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadPackedChunk.cs",
+      "sha256": "c171860209886b916438e38b263df696734f8cfd33f9246b96881206eb184812",
+      "modified_utc": "2026-10-28T17:41:08.835946+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadPackedChunk.cs.meta",
+      "sha256": "f4eb5f21837ee64309da90f82fbf6059c364f07f40e39835f8698c864ee27faf",
+      "modified_utc": "2026-07-07T08:07:21.155400+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadPagedResource.cs",
+      "sha256": "ac3d24452770bb278bec0cea9cf165b844d6c971ac2e73c581ffcd1d103ecec4",
+      "modified_utc": "2026-10-28T17:41:08.837459+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadPagedResource.cs.meta",
+      "sha256": "77a582b9fab3e4165fa9b492e90c4f7f67358ad314cebfb03c7711154981413d",
+      "modified_utc": "2026-07-07T08:07:21.156400+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadRefinementData.cs",
+      "sha256": "3b0b99232c8c12a5f369faa06649d5cfb9346675d053699247bbaf4ecdab86dd",
+      "modified_utc": "2026-10-29T16:07:43.300312+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadRefinementData.cs.meta",
+      "sha256": "79c61fa39f635f31ccf25a29fa36afd6b6fd7b034ea265ff00291e87da3c5465",
+      "modified_utc": "2026-10-29T16:10:02.181628+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadRefinementPageStream.cs",
+      "sha256": "d81cbdb6f5016b31aef5f3b2ce095b47a99e19a8fd0e7e69b2203b61e30c287a",
+      "modified_utc": "2026-10-29T16:36:15.958117+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadRefinementPageStream.cs.meta",
+      "sha256": "6d47b01c3bd5e611f036631873759102c3f3bc3d1fabc0cb2828f9deb5f30ee2",
+      "modified_utc": "2026-10-29T16:10:02.181628+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadRuntimeChunkSource.cs",
+      "sha256": "28e6385e044c831afda45bab03469243dfdee010ee261a5337b572139e55eef5",
+      "modified_utc": "2026-10-26T13:37:57.219135+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadRuntimeChunkSource.cs.meta",
+      "sha256": "8fe959a675bdbfef988c4155897c472666045ff6a11a85d6466c9c13079af86f",
+      "modified_utc": "2026-07-07T08:07:21.160408+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadSortConfiguration.cs",
+      "sha256": "9a4b2bfd1b8ad886f164fe91d12408ec1f17cf0f8d5981d1c495dbbffb9e54af",
+      "modified_utc": "2026-10-26T13:37:57.219656+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadSortConfiguration.cs.meta",
+      "sha256": "79bf87f94050e0c1753b7ad236c62b9f3b28eb5fe3bbad3d3818d06e8bce2547",
+      "modified_utc": "2026-10-26T13:37:57.220662+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamAsset.cs",
+      "sha256": "db5c856766754fe641aeabf2b3dc14661bc6a9fb2c4dee17d8f02ceec43c2b5a",
+      "modified_utc": "2026-10-29T16:21:58.398114+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamAsset.cs.meta",
+      "sha256": "07cf38ad297d701b6561c2933970b5254a880723a703b7821a7b6746a5dc45df",
+      "modified_utc": "2026-07-07T08:07:21.162408+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamDrawSet.cs",
+      "sha256": "1ae6ee617cf213a89d250b46619682247516ff40fa0f3993ee72d9a29c0696b2",
+      "modified_utc": "2026-10-29T16:11:16.513762+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamDrawSet.cs.meta",
+      "sha256": "da4153ec32d09c475aa9f9dc6cbf9f7411a7d2a45d863ed37db3c74c73ff317e",
+      "modified_utc": "2026-07-07T21:24:55.181301+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamRenderer.cs",
+      "sha256": "950b45e44f8063943344a3a638f4d5659facc400fcee7ff05debe5c9d2184594",
+      "modified_utc": "2026-10-29T16:33:06.672919+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamRenderer.cs.meta",
+      "sha256": "de6396eac0c82b77b169d670cedb8a04c8f790560eb6d9a7a9195b5ee10a7e29",
+      "modified_utc": "2026-07-07T08:07:21.163406+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamingLimits.cs",
+      "sha256": "10f5204347b40b20b6db82486d11b9c983556589fe298beb59b6271b248477a8",
+      "modified_utc": "2026-07-07T08:07:21.164407+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamingLimits.cs.meta",
+      "sha256": "293650fc73067ff33e8e29794a64ed1c3d3c48c308cbe5a475f58dd52d9f05f1",
+      "modified_utc": "2026-07-07T08:07:21.164407+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamingScheduler.cs",
+      "sha256": "b32a8e8cedcbde68583b7b8757b77a6323ec90219db815664ebb41d84389833a",
+      "modified_utc": "2026-10-26T13:37:57.225176+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadStreamingScheduler.cs.meta",
+      "sha256": "41f3b0c35dd4eddffa83b6421e9d2e38db7f2fcaaddf5592d1610a5e85bff6f4",
+      "modified_utc": "2026-07-29T11:10:46.574868+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadTraversalCameraData.cs",
+      "sha256": "6682871d22dbabdb9da683bd3e96df9fe23281ab7a71707b75b8fade698f3e82",
+      "modified_utc": "2026-07-29T11:10:46.574868+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadTraversalCameraData.cs.meta",
+      "sha256": "3c394d1db47d218aa42ea17502604cf2d808e89464211436055c5691e1be7e00",
+      "modified_utc": "2026-07-29T11:10:46.576390+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadTraversalFeedback.cs",
+      "sha256": "8bd5d80c9ca529f07b0b1b297e6ff308cf7c8154f476f7c8a6e1c444938a49bf",
+      "modified_utc": "2026-10-26T13:37:57.226174+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadTraversalFeedback.cs.meta",
+      "sha256": "ef5e3dbf913dc439c60ea39644830eaecff8338a8d09cae86a5b83d95ca219dd",
+      "modified_utc": "2026-07-07T14:58:08.254130+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadTraversalFeedbackDiagnostics.cs",
+      "sha256": "97c316208199463a1548b88b749234fba031b3e10f617b5b2f0ad25c956d8762",
+      "modified_utc": "2026-08-09T14:46:17.513188+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadTraversalFeedbackDiagnostics.cs.meta",
+      "sha256": "9241e8af91699352fd7308aacce04bb1b9ffc3a4a13a60644eb808d296ef39ec",
+      "modified_utc": "2026-07-30T06:17:01.829361+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadTraversalFeedbackSnapshot.cs",
+      "sha256": "78256397a8c7a233dcd445234bbd6c1661818ce97430bce3cc66c51e1fa10576",
+      "modified_utc": "2026-10-09T08:26:36.331190+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadTraversalFeedbackSnapshot.cs.meta",
+      "sha256": "806a040915c36270cbf834bda0395ba473facf4c213986770d6854a4b313a1e5",
+      "modified_utc": "2026-07-30T06:17:01.829361+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadVulkanFeedbackTransport.cs",
+      "sha256": "b7b13a89175c7fc1553399584a9e2c859c26c3a4fc81e05d5209c7e30a1962ce",
+      "modified_utc": "2026-10-26T13:37:57.227174+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadVulkanFeedbackTransport.cs.meta",
+      "sha256": "5aff982fd39b56c6f45f8a9197b19eeb8c6e7274d4cd4835f3eeaf6209b0ef4a",
+      "modified_utc": "2026-10-26T13:37:57.227174+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadWorkerBufferTracker.cs",
+      "sha256": "c478e26483ef8d1593b884e3de2c0bd47462fe8b242c23af5880a6e3e0ede10f",
+      "modified_utc": "2026-07-29T11:10:46.576390+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/RadWorkerBufferTracker.cs.meta",
+      "sha256": "f19e57307470c2b47560f83c2d75a484152c3a6299008bd50f755325d6bbc766",
+      "modified_utc": "2026-07-29T11:10:46.576390+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/SourceCoordinateConverter.cs",
+      "sha256": "a1e3f66c670f909b2a0cb2a05c89a9ae24a518f48ef92b1c1c8e8b21ac315b07",
+      "modified_utc": "2026-07-29T11:10:46.577927+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/SourceCoordinateConverter.cs.meta",
+      "sha256": "83afac8b561a3489ff3c3820b1ff7fd40ca8a26c82235e668106a3218dab4f2e",
+      "modified_utc": "2026-07-07T08:07:21.165406+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/SourceCoordinates.cs",
+      "sha256": "d25c2905923f867e9995b3a20046e148a970f2832c80bc85a5dc95b5cd346f7b",
+      "modified_utc": "2026-07-07T08:07:21.166406+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/SourceCoordinates.cs.meta",
+      "sha256": "797adb031d95dedb9bbec8b6e88c70df5608fd2259e9482aedb7f9f6492aeb2b",
+      "modified_utc": "2026-07-07T08:07:21.167406+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Transcode.meta",
+      "sha256": "fb7c5b6524f5d84ed5110c37bbfeb4016ed351f374e7006b5d0f071e2096d8a0",
+      "modified_utc": "2026-07-29T11:10:46.577927+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Transcode/AssemblyInfo.cs",
+      "sha256": "3b7dc4f34e5de5f6e4f1371bfec8367563e14942d5a5367301f4d689ffcfabbb",
+      "modified_utc": "2026-07-29T11:10:46.577927+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Transcode/AssemblyInfo.cs.meta",
+      "sha256": "fc5dc7f29782269b00841cd93c26b0b2d14e4d57f3d389171f76214464cb9e8b",
+      "modified_utc": "2026-07-29T11:10:46.577927+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Transcode/Gsplat.Rad.Transcode.asmdef",
+      "sha256": "a5880277537ebe62409b653b0a7a8fc277dc649bcb2db7cbab1c0ce93c650a37",
+      "modified_utc": "2026-07-29T11:10:46.579456+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Transcode/Gsplat.Rad.Transcode.asmdef.meta",
+      "sha256": "51f2f9fb9a466cca1f9f3c526c69d890c367a8c19130de747afaec442f4d18f4",
+      "modified_utc": "2026-07-29T11:10:46.579456+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Transcode/RadBurstTranscodeKernels.cs",
+      "sha256": "af4557c783ac3df5edd21e4dfa86b4b7afff644c7f71fca47cd14cb94f907e4e",
+      "modified_utc": "2026-10-28T17:41:08.842003+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Transcode/RadBurstTranscodeKernels.cs.meta",
+      "sha256": "e1858e7a7517382d4f0f57effe0c95337dfed94261980efb628de9fef76fc1e1",
+      "modified_utc": "2026-07-29T11:10:46.580979+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Transcode/RadLodDensity.cs",
+      "sha256": "921e5b2da238654dedec22974ed4f0d4a9ea42a27310cf187eb2ccf0099f9dbf",
+      "modified_utc": "2026-07-29T11:10:46.580979+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Rad/Transcode/RadLodDensity.cs.meta",
+      "sha256": "24a4907c533d7ef0824c43ce0cf70587c859fbde4b4a11f967a5909a17007247",
+      "modified_utc": "2026-07-29T11:10:46.580979+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Resources.meta",
+      "sha256": "a50642381868428b3c420424e787895ca19d995d1e6a2152f767fb9c96982da1",
+      "modified_utc": "2026-06-25T16:11:01.500355+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Resources/Gsplat.meta",
+      "sha256": "3427a62ee11017d900ad219ef97a7047f1f19533e7f225f06aa979660d6c5a89",
+      "modified_utc": "2026-06-25T16:11:04.551494+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Resources/Gsplat/GsplatRuntimeResources.asset",
+      "sha256": "70ae74e9c11e2aa2b5a6be3fde4e5d8b63b21da82543ca3bc12c3850f22f0b62",
+      "modified_utc": "2026-07-08T07:47:07.158496+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Resources/Gsplat/GsplatRuntimeResources.asset.meta",
+      "sha256": "05d267e90fbd6b0b5cedda22e428a1e512eec2e365f7aca50bcf15d1ef9042b9",
+      "modified_utc": "2026-06-25T16:11:09.469589+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/SRP.meta",
+      "sha256": "d1a4a80281c95e4cf2fda112b306bc0a622d25fcfa76653cf8b9f62d2658d532",
+      "modified_utc": "2026-06-22T11:53:03.888658+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/SRP/GsplatURPFeature.cs",
+      "sha256": "6ca5e3ccc7f860342aa0061e71699f77efceef111598b9ca6ac11c4cecdd286e",
+      "modified_utc": "2026-06-26T05:00:50.329942+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/SRP/GsplatURPFeature.cs.meta",
+      "sha256": "d2180914d67776c8c69dabba65b36c2a02daed1536bee9f347d685a4bc2759cf",
+      "modified_utc": "2026-06-22T11:53:03.890663+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/SRP/RadStreamURPFeature.cs",
+      "sha256": "039390de51ad9ff43624a94405087715c5266dabe3a976303c7184fe9009f465",
+      "modified_utc": "2026-10-29T16:11:18.075013+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/SRP/RadStreamURPFeature.cs.meta",
+      "sha256": "036410831814cb43b235e779c91fbb964e6fec33fc28300843c77dc6e770edc2",
+      "modified_utc": "2026-07-07T08:07:21.170406+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/SRP/RadUrpFoveationSupport.cs",
+      "sha256": "ac52ddb7f1a8272ec3b9a2bbec9de9bd79b10a2b30e6e9e58e590c1a7393a2d8",
+      "modified_utc": "2026-10-09T08:26:36.332696+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/SRP/RadUrpFoveationSupport.cs.meta",
+      "sha256": "fb15b87974346a86ca3328145f0bfd8e873acc33f5780a8e0875272ea3f80e84",
+      "modified_utc": "2026-10-09T08:26:36.332696+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders.meta",
+      "sha256": "7846119bfc0def8cebfb97f316741dc40c54f503b49690c27cb384f89aee042a",
+      "modified_utc": "2026-06-22T11:53:03.890663+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/CalcDepthSpark.compute",
+      "sha256": "a05b7b66339f937d0ea35204518f214acf14b0e638cfee0cfbed1cb07df2b1d5",
+      "modified_utc": "2026-06-22T11:53:03.891675+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/CalcDepthSpark.compute.meta",
+      "sha256": "6e11ac7966d7a4b1e0c5dfcf315d8722b6b00dff670f9a0a83f31c662b8d6825",
+      "modified_utc": "2026-06-22T11:53:03.891675+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/DeviceRadixSort.hlsl",
+      "sha256": "7f0b0d252e145bf8d22142a0b173316a8ac69a4222fac69858eda5715c80db27",
+      "modified_utc": "2026-07-08T07:47:07.159497+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/DeviceRadixSort.hlsl.meta",
+      "sha256": "0f5dc443fe723b576c87a5b115100dd41e22e480120d44663307284253a2afba",
+      "modified_utc": "2026-06-22T11:53:03.891675+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/Gsplat.compute",
+      "sha256": "42f9d721509b5a8f0e1da81cc2714bee03f28bdf2e48f045e8546466d2c4c72b",
+      "modified_utc": "2026-06-22T11:53:03.891675+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/Gsplat.compute.meta",
+      "sha256": "215d5770bc8e8a877c772a21777602d7f82546575bcdf4108bd6caabb6e9c5ec",
+      "modified_utc": "2026-06-22T11:53:03.893193+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/Gsplat.hlsl",
+      "sha256": "e908ae9805656df46ed5082e889651bf1d59e12bbfd77f88e0f883996d3a3055",
+      "modified_utc": "2026-10-28T17:41:08.858748+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/Gsplat.hlsl.meta",
+      "sha256": "8b907c41bec888c1c671384ff0086c1fd26ba3f710910bbae4563f54eaaf0355",
+      "modified_utc": "2026-06-22T11:53:03.893719+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/Gsplat.shader",
+      "sha256": "a980060e4eb26a159a220a38a5f70608c47990b91b96ddc69e0fcad014d5c1cf",
+      "modified_utc": "2026-10-28T17:41:08.860787+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/Gsplat.shader.meta",
+      "sha256": "50b53d62a8b0a0e5a39e83cc979af7a5cf524e28326399cffc1613ea524c3c98",
+      "modified_utc": "2026-06-22T11:53:03.893719+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/GsplatSpark.hlsl",
+      "sha256": "0fab3f4c84ee4f42a4d9551cb691aead654ac5afcd6a5d2a0a25a0c4139a4bfb",
+      "modified_utc": "2026-10-28T17:41:08.860787+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/GsplatSpark.hlsl.meta",
+      "sha256": "bc8c24e5a3fa8918ae402699709653008de20fd16eddaeaea05a2e3991771eec",
+      "modified_utc": "2026-06-22T11:53:03.894726+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadDebugColor.hlsl",
+      "sha256": "640538e2a048aba47d4588b8ab60f543c29ac6c35dec06cc2372259db853036e",
+      "modified_utc": "2026-10-29T16:11:13.288671+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadDebugColor.hlsl.meta",
+      "sha256": "a0e64415ae153bd2b3caf701b506ee14aab0ad085512ce602eef2b7c5446db53",
+      "modified_utc": "2026-10-29T09:18:46.006241+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadGpuSortIndirect.compute",
+      "sha256": "d184dbaeb2a95610ebf1deac9bf28da4b2c501526c48c465e19df57af9ce12c6",
+      "modified_utc": "2026-10-26T13:37:57.229887+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadGpuSortIndirect.compute.meta",
+      "sha256": "ae68c48ccb2f6cdfb7e5f664101fb6722517b4858f2f2e242c8bead786232bf2",
+      "modified_utc": "2026-07-08T07:47:07.161003+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadGpuTraversal.compute",
+      "sha256": "bde0e9ae9b4b9a9d0aa91df47c60b7056fa4007e4e6f122831403b774c8757b0",
+      "modified_utc": "2026-10-29T09:22:07.956405+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadGpuTraversal.compute.meta",
+      "sha256": "f026d68bba3e3dd0260605975fac56f2da8f0be883a9bf4ec6fd34e4ecddd4f7",
+      "modified_utc": "2026-07-07T14:58:08.259148+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadLodDensity.hlsl",
+      "sha256": "8f5d44f6b6a4fe4ad49217405a4cd3c56849ea6b2d3e1c2594bb65828b0859af",
+      "modified_utc": "2026-10-26T13:37:57.232893+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadLodDensity.hlsl.meta",
+      "sha256": "2afb3539dd56e79a72d5c1a7165cd7af032f2a66c48d5334bd32dd62b444579a",
+      "modified_utc": "2026-07-07T08:07:21.171407+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadOrientation.hlsl",
+      "sha256": "34a8708b5f75cf7b7e065d0d62ed36eafcd9d99f7325ccfc01d7374109779bd1",
+      "modified_utc": "2026-08-02T14:06:50.897648+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadOrientation.hlsl.meta",
+      "sha256": "da9287136f6b5c43ca6a2409e26afbcb537fd72acaaa0c614575b2fec1793674",
+      "modified_utc": "2026-07-29T11:10:46.585051+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadPagePool.hlsl",
+      "sha256": "457e5464c49dfceaf952422c03c10672a1c0abef4dee1de99578b55e3e42092d",
+      "modified_utc": "2026-10-28T17:41:08.862311+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadPagePool.hlsl.meta",
+      "sha256": "718b197c3de58f268048f37549a452df0bccf171e7801f0556eeee830471cdb1",
+      "modified_utc": "2026-07-07T08:07:21.172407+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadScale.hlsl",
+      "sha256": "29311934347d72256390427f4d4e59d265a9fa9df4eef7ea4f27821b16a13187",
+      "modified_utc": "2026-08-02T14:06:50.898782+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadScale.hlsl.meta",
+      "sha256": "f21756df8b6775e57f8fe9918ac4963b776cce5242b6a80832fd909a95af9885",
+      "modified_utc": "2026-07-29T11:10:46.586089+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadStream.shader",
+      "sha256": "d4c5f3bef65f800ad09efed8e1158c90d9d6c4136999381be67637eaeb9cd4f1",
+      "modified_utc": "2026-10-29T16:11:14.906053+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/RadStream.shader.meta",
+      "sha256": "0e1d407f124cf9ea1838268c04962a365626ff87903e7a1e2a7f534cb495ecb4",
+      "modified_utc": "2026-07-07T08:07:21.173912+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/SortCommon.hlsl",
+      "sha256": "2facb367115d79441469b180e14b3e3e0ce5f0e2963d81f726cb131ef35e3f20",
+      "modified_utc": "2026-10-26T13:37:57.234404+00:00"
+    },
+    {
+      "path": "Packages/gsplat-unity-artanim/Runtime/Shaders/SortCommon.hlsl.meta",
+      "sha256": "cf596253bf387612665abbea61b03dca23bf319c0e70977d6b9f405d49000e5a",
+      "modified_utc": "2026-06-22T11:53:03.896726+00:00"
+    },
+    {
+      "path": "ProjectSettings/GraphicsSettings.asset",
+      "sha256": "754a3d73c38fa09eb0d9f2d68066e5f226058cb11b0a4e97ed63792fa494e2fa",
+      "modified_utc": "2026-10-29T11:32:34.635533+00:00"
+    },
+    {
+      "path": "ProjectSettings/ProjectVersion.txt",
+      "sha256": "09292e3f32140b54a6f8b5b377812ef2a19fd855ee0a3cb30d2a5fa5f421b10a",
+      "modified_utc": "2026-10-26T17:47:30.798789+00:00"
+    },
+    {
+      "path": "ProjectSettings/QualitySettings.asset",
+      "sha256": "e174097fc4262801ba256b5aa4cb448192c78f64ae46903f3f742fadc3a4803c",
+      "modified_utc": "2026-10-26T17:47:30.803296+00:00"
+    }
+  ]
+}

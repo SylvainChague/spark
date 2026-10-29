@@ -1,0 +1,14 @@
+{
+  "baseline": "overview.png",
+  "candidate": "overview-stability.png",
+  "baseline_sha256": "b290225b3f28ce3a969eaded99ba82ca2fa93baf16c68557803e52c9eaadd61c",
+  "candidate_sha256": "286a32139d9ef5e6a3362fae29d8042bbbc9a1be916d6eca055b248cd9222098",
+  "width": 1280,
+  "height": 720,
+  "mean_absolute_8bit": 7.269965277777777e-05,
+  "root_mean_square_8bit": 0.017336788517805457,
+  "max_absolute_8bit": 15,
+  "changed_pixel_fraction": 8.680555555555556e-05,
+  "pixel_fraction_any_channel_over_16": 0.0,
+  "scope": "Two temporally separated captures of one frozen view; does not prove complete page residency or real-scene quality"
+}

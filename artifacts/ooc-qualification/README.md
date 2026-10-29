@@ -91,10 +91,20 @@ existing asset before requesting explicit import; its reuse check loaded the
 2M pilot in 0.0021 s without requesting or triggering another import (five full
 pilot imports in the Editor log before and after). `import-helper-reuse.json`,
 `unity-import-command.json`, `unity-import-log.txt`
-and `transfer.json` retain the evidence. Representative rendering is pending
-while a separate active chat changes the Unity consumer. Those consumer changes
-are outside this converter implementation and will be recorded separately if
-the rendering checks use them.
+and `transfer.json` retain the evidence. Representative desktop rendering and
+streaming have also passed through Unity MCP, with first-copy, far-copy and
+overview views and a supplementary close view. Each accepted capture checks a
+60-degree field of view, 16:9 projection and mono rendering. Earlier captures
+with a Play Mode projection override were excluded and retained locally.
+The overview repeat had mean absolute RGB8 difference 0.000073, with 0.00868%
+of pixels changed; this does not prove complete page residency.
+
+The separate "Add RAD LOD color debugging" chat changed the consumer after the
+first import. Its updated consumer also completed a full import in 844.90 s;
+that source remained fixed throughout the subsequent render review. This is a
+different recorded consumer from the earlier 226M/824M review. The converter
+task changed no importer or renderer code. `unity-review.json` records these
+boundaries and confirms restoration of the user's 824M scene and camera.
 
 `synthetic-1b-6a6d80d/` retains the construction, failures, recovery and native
 receipts. Timings span multiple processes: ingestion and partition belong to
@@ -160,10 +170,15 @@ The replacement 824M conversion, independent validation, complete Unity import
 and representative render checks have completed. The synthetic one-billion
 conversion and independent validation have completed after two diagnosed I/O
 interruptions and verified resumes. Its complete Unity import has also passed.
-Representative synthetic streaming/render checks and the six matched timing
-runs remain separate gates. The matched B,C,C,B,B,C sequence started on station
+Representative synthetic streaming/render checks have passed. The matched
+timing sequence and final payload comparisons remain outstanding. The matched
+B,C,C,B,B,C sequence started on station
 17 at 2026-10-29 16:00 UTC; `matched-226m-6a6d80d/` retains its preflight and
-launch receipts. The installed stock converter remains the baseline.
+launch receipts. The first baseline completed conversion and independent
+validation in 6,889.78 s; the first candidate completed in 842.51 s. Their
+8.18x ratio is one matched pair, not the final three-run-median result. The
+candidate SHA-256 matches the previously reviewed 226M output exactly. The
+installed stock converter remains the baseline.
 Final receipts will supersede this status as those stages complete. A synthetic
 one-billion result is capacity evidence only; real-scene one-billion quality
 qualification remains outstanding even after it passes.
