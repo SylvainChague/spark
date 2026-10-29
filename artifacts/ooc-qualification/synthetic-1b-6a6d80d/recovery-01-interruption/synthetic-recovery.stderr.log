@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "E:\SparkOocQualification\20261029-6a6d80d\tools-sharing-fix\resume_capacity.py", line 69, in <module>
+    main()
+  File "E:\SparkOocQualification\20261029-6a6d80d\tools-sharing-fix\resume_capacity.py", line 39, in main
+    conversion = run([str(candidate), "--resume", f"--job-dir={job}",
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\SparkOocQualification\20261029-6a6d80d\tools-sharing-fix\qualify.py", line 94, in run
+    raise RuntimeError(f"{phase} exited {process.returncode}; inspect retained logs")
+RuntimeError: resume-convert exited 1; inspect retained logs

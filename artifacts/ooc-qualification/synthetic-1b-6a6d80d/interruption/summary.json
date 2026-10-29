@@ -11,6 +11,7 @@
   "last_sample_elapsed_seconds": 1742.0255970999715,
   "coordinator_peak_commit_bytes_sampled": 203165696,
   "remedy": "Bound Windows sharing/access retry to five seconds in the supervisor; use FileShare.ReadWrite | FileShare.Delete in monitors; resume the same native candidate from verified checkpoints.",
+  "subsequent_finding": "Delete sharing alone did not make native manifest polling safe. The second interruption receipt records the reproduction; live monitoring now reads only the supervisor status, with native checkpoints inspected after process exit.",
   "supervisor_fix_commit": "2d43472",
   "helper_tests": "Four passed locally and on station 17, including a real Windows file-sharing conflict, persistent-error bound and non-sharing failure propagation.",
   "recovery_root": "E:/SparkOocQualification/20261029-6a6d80d/synthetic-recovery-01",

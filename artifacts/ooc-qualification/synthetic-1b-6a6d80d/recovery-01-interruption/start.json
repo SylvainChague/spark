@@ -1,0 +1,50 @@
+{
+  "at": "2026-10-29T14:40:40.259001+00:00",
+  "reason": "Qualification supervisor stopped converter after WinError 5 while atomically replacing status JSON; transient reader sharing conflict, not a native hierarchy or memory failure.",
+  "intent": {
+    "source": "E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b.ply",
+    "source_sha256": "29807a7824f0ff003c8c1b907717504b571825da53f7043b36735ee8220318a5",
+    "candidate": "E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe",
+    "candidate_sha256": "892145c51e656b672749e8b342c4881451a7e4cfec6856bb6bcca92f460baa35",
+    "baseline": "None",
+    "baseline_sha256": null,
+    "mode": "candidate",
+    "max_sh": 1,
+    "memory_gib": 64,
+    "workers": 8,
+    "bucket_splats": 2000000
+  },
+  "original_status": {
+    "at": "2026-10-29T14:35:08.216975+00:00",
+    "supervisor_pid": 25396,
+    "phase": "convert",
+    "process_pid": 8828,
+    "folder": "E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b\\01-candidate",
+    "elapsed_seconds": 1742.0255970999715,
+    "coordinator_peak_commit_bytes_sampled": 203165696,
+    "coordinator_peak_working_set_bytes_sampled": 206196736
+  },
+  "manifest_sha256": "2d90c9dac3a1c42111befe95970019f3a6328417fdff665983d0fea9d13b600c",
+  "conditions": {
+    "at": "2026-10-29T14:40:40.259001+00:00",
+    "machine": "DESKTOP-MU0V3TE",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu_count": 64,
+    "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+    "co_tenants": [
+      {
+        "ProcessId": 25576,
+        "Name": "python.exe",
+        "CommandLine": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe -B E:\\SparkOocQualification\\20261029-6a6d80d\\tools-sharing-fix\\resume_capacity.py --work E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b --candidate E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe --recovery E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-recovery-01 --reason \"Qualification supervisor stopped converter after WinError 5 while atomically replacing status JSON; transient reader sharing conflict, not a native hierarchy or memory failure.\"",
+        "WorkingSetSize": 4694016
+      },
+      {
+        "ProcessId": 5940,
+        "Name": "python.exe",
+        "CommandLine": "\"C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe\" -B E:\\SparkOocQualification\\20261029-6a6d80d\\tools-sharing-fix\\resume_capacity.py --work E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b --candidate E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe --recovery E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-recovery-01 --reason \"Qualification supervisor stopped converter after WinError 5 while atomically replacing status JSON; transient reader sharing conflict, not a native hierarchy or memory failure.\"",
+        "WorkingSetSize": 30064640
+      }
+    ]
+  },
+  "classification": "Interrupted-and-resumed capacity evidence; not an uninterrupted end-to-end timing"
+}
