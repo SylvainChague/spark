@@ -145,6 +145,37 @@ pub fn atomic_json<T: Serialize>(path: &Path, value: &T) -> Result<()> {
     atomic_replace(&temporary, path)
 }
 
+pub fn commit_new(from: &Path, to: &Path) -> Result<()> {
+    reject_links(from)?;
+    reject_links(to)?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        use windows_sys::Win32::Storage::FileSystem::{MoveFileExW, MOVEFILE_WRITE_THROUGH};
+        let source: Vec<u16> = from.as_os_str().encode_wide().chain(Some(0)).collect();
+        let destination: Vec<u16> = to.as_os_str().encode_wide().chain(Some(0)).collect();
+        ensure!(
+            unsafe {
+                MoveFileExW(
+                    source.as_ptr(),
+                    destination.as_ptr(),
+                    MOVEFILE_WRITE_THROUGH,
+                )
+            } != 0,
+            "cannot commit new checkpoint without overwrite: {}",
+            std::io::Error::last_os_error()
+        );
+    }
+    #[cfg(unix)]
+    {
+        fs::hard_link(from, to)?;
+        File::open(to.parent().context("missing checkpoint parent")?)?.sync_all()?;
+        fs::remove_file(from)?;
+        File::open(to.parent().unwrap())?.sync_all()?;
+    }
+    Ok(())
+}
+
 struct HashWriter {
     file: File,
     hash: Sha256,
@@ -232,9 +263,7 @@ impl RecordWriter {
             !destination.exists(),
             "checkpoint destination appeared during write"
         );
-        fs::rename(&self.temporary, &destination)?;
-        #[cfg(unix)]
-        File::open(destination.parent().unwrap())?.sync_all()?;
+        commit_new(&self.temporary, &destination)?;
         crate::faults::checkpoint("record-commit");
         Ok(artifact)
     }

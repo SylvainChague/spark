@@ -330,3 +330,75 @@ pub fn file(path: &Path) -> Result<Validation> {
         sha256: format!("{:x}", hash.finalize()),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::rad_stream::RadStreamWriter;
+    use glam::{Quat, Vec3A};
+    use spark_lib::{
+        gsplat::{Gsplat, GsplatArray},
+        rad::RadChunkBuffers,
+        rad_profile::GsplatProfileAccumulator,
+        tsplat::TsplatArray,
+    };
+
+    #[test]
+    fn graph_validation_rejects_disconnected_duplicate_and_backward_edges() -> Result<()> {
+        for (case, children, expected) in [
+            (0, vec![vec![1, 2], vec![], vec![]], None),
+            (1, vec![vec![1], vec![], vec![]], Some("disconnected")),
+            (
+                2,
+                vec![vec![1, 2], vec![2], vec![]],
+                Some("duplicate parent"),
+            ),
+            (3, vec![vec![1], vec![], vec![1]], Some("backward edge")),
+            (
+                4,
+                vec![vec![1, 2, 3], vec![], vec![]],
+                Some("invalid child address"),
+            ),
+        ] {
+            let path = std::env::temp_dir()
+                .join(format!("spark-ooc-graph-{}-{case}.rad", std::process::id()));
+            let mut nodes = GsplatArray::new_capacity(3, 0);
+            for i in 0..3 {
+                nodes.push_splat(
+                    Gsplat::new(
+                        Vec3A::splat(i as f32),
+                        0.5,
+                        Vec3A::ONE,
+                        Vec3A::ONE,
+                        Quat::IDENTITY,
+                    ),
+                    None,
+                    None,
+                    None,
+                );
+            }
+            nodes.prepare_children();
+            for (i, values) in children.iter().enumerate() {
+                nodes.set_children(i, values);
+            }
+            let mut stats = GsplatProfileAccumulator::new(0)?;
+            stats.add(&nodes)?;
+            let profile = stats.finish()?;
+            let chunk =
+                profile
+                    .encoder(nodes)
+                    .encode_chunk_at(0, 3, 0, &mut RadChunkBuffers::default())?;
+            let mut writer = RadStreamWriter::create(&path, 3, profile, "graph test".into())?;
+            writer.append(&chunk)?;
+            writer.finish()?;
+            let result = file(&path);
+            std::fs::remove_file(&path)?;
+            if let Some(expected) = expected {
+                assert!(format!("{:#}", result.unwrap_err()).contains(expected));
+            } else {
+                assert_eq!(result?.leaves, 2);
+            }
+        }
+        Ok(())
+    }
+}

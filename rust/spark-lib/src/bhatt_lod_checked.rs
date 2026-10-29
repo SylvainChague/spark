@@ -353,8 +353,12 @@ mod tests {
                     center,
                     0.1 + (i % 9) as f32 * 0.1,
                     Vec3A::new(0.1, (x * 0.1).sin().abs(), 0.5),
-                    Vec3A::new(0.03, 0.07, 0.12),
-                    Quat::IDENTITY,
+                    Vec3A::new(
+                        0.01 + (x * 0.3).sin().abs() * 0.03,
+                        0.02 + (x * 0.7).cos().abs() * 0.09,
+                        0.03 + (x * 1.1).sin().abs() * 0.2,
+                    ),
+                    Quat::from_euler(glam::EulerRot::XYZ, x * 0.17, x * 0.13, x * 0.31),
                 ),
                 Some(GsplatSH1::new([Vec3A::splat(x * 0.001); 3])),
                 None,
@@ -377,7 +381,7 @@ mod tests {
     }
     #[test]
     fn cached_and_checked_builds_match_original() {
-        for count in [0, 1, 2, 31, 256] {
+        for count in [0, 1, 2, 31, 256, 1024] {
             let mut reference = fixture(count);
             bhatt_lod::compute_lod_tree(&mut reference, 1.75, |_| {});
             for cached in [false, true] {

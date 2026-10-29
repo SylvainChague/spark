@@ -162,7 +162,9 @@ pub fn split(
         vec![0_u32; CELLS]
     };
     let group_counts = if coincident {
-        (0..source.count.div_ceil(target)).map(|i| (source.count - i * target).min(target)).collect::<Vec<_>>()
+        (0..source.count.div_ceil(target))
+            .map(|i| (source.count - i * target).min(target))
+            .collect::<Vec<_>>()
     } else {
         let mut group = 0_u32;
         let mut count = 0;
@@ -176,7 +178,9 @@ pub fn split(
             cell_bucket[index] = group;
             count += n;
         }
-        if count > 0 { groups.push(count); }
+        if count > 0 {
+            groups.push(count);
+        }
         groups
     };
     drop(histogram);
@@ -189,13 +193,24 @@ pub fn split(
     let destination = storage::owned(root, &relative)?;
     fs::create_dir_all(destination.parent().unwrap())?;
     ensure!(!destination.exists(), "partition checkpoint already exists");
-    let temporary = destination.with_extension("partial"); storage::reject_links(&temporary)?;
-    let mut writer = OpenOptions::new().write(true).create(true).truncate(true).open(&temporary)?;
-    let bytes = source.count.checked_mul(Record::size(sh) as u64).ok_or_else(|| anyhow::anyhow!("partition size overflow"))?;
+    let temporary = destination.with_extension("partial");
+    storage::reject_links(&temporary)?;
+    let mut writer = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(&temporary)?;
+    let bytes = source
+        .count
+        .checked_mul(Record::size(sh) as u64)
+        .ok_or_else(|| anyhow::anyhow!("partition size overflow"))?;
     writer.set_len(bytes)?;
     let mut group_starts = Vec::with_capacity(bucket_count);
     let mut first = 0_u64;
-    for &count in &group_counts { group_starts.push(first); first += count; }
+    for &count in &group_counts {
+        group_starts.push(first);
+        first += count;
+    }
     ensure!(first == source.count, "partition histogram count mismatch");
     let first_id = *next_id;
     *next_id = next_id
@@ -205,7 +220,10 @@ pub fn split(
         .map(|i| Bucket {
             id: first_id + i as u64,
             path: relative.clone(),
-            spans: vec![Span { first: group_starts[i], count: group_counts[i] }],
+            spans: vec![Span {
+                first: group_starts[i],
+                count: group_counts[i],
+            }],
             count: 0,
             sha256: String::new(),
             bounds: Bounds::empty(),
@@ -266,19 +284,34 @@ pub fn split(
                 bucket.count += 1;
                 bucket.bounds.add(record.splat.center);
             }
-            ensure!(bucket.count <= group_counts[key], "partition scatter exceeds reserved range");
+            ensure!(
+                bucket.count <= group_counts[key],
+                "partition scatter exceeds reserved range"
+            );
             hashes[key].update(&output_buffer);
             writer.seek(SeekFrom::Start(first * Record::size(sh) as u64))?;
             writer.write_all(&output_buffer)?;
         }
     }
     ensure!(ordinal == source.count, "scatter lost records");
-    ensure!(buckets.iter().zip(&group_counts).all(|(b, &count)| b.count == count), "incomplete partition range");
-    writer.sync_all()?; drop(writer);
+    ensure!(
+        buckets
+            .iter()
+            .zip(&group_counts)
+            .all(|(b, &count)| b.count == count),
+        "incomplete partition range"
+    );
+    writer.sync_all()?;
+    drop(writer);
     let sha256 = storage::sha256_file(&temporary)?;
-    fs::rename(&temporary, &destination)?;
-    #[cfg(unix)] File::open(destination.parent().unwrap())?.sync_all()?;
-    let artifact = Artifact { path: relative, bytes, count: source.count, bounds: source.bounds.clone(), sha256 };
+    storage::commit_new(&temporary, &destination)?;
+    let artifact = Artifact {
+        path: relative,
+        bytes,
+        count: source.count,
+        bounds: source.bounds.clone(),
+        sha256,
+    };
     for (bucket, hash) in buckets.iter_mut().zip(hashes) {
         bucket.sha256 = format!("{:x}", hash.finalize());
     }

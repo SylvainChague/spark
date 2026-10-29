@@ -109,9 +109,9 @@ fn success(output: Output) {
 #[test]
 fn worker_counts_resume_and_cleanup_preserve_output() {
     let fixture = Fixture::new();
-    let input = fixture.ply(400, 1, false);
-    success(fixture.convert(&input, "one", 1, 130, &[]));
-    success(fixture.convert(&input, "two", 2, 130, &[]));
+    let input = fixture.ply(50000, 1, false);
+    success(fixture.convert(&input, "one", 1, 17000, &[]));
+    success(fixture.convert(&input, "two", 2, 17000, &[]));
     assert_eq!(
         fs::read(fixture.0.join("one.rad")).unwrap(),
         fs::read(fixture.0.join("two.rad")).unwrap()
@@ -119,14 +119,19 @@ fn worker_counts_resume_and_cleanup_preserve_output() {
     let manifest_path = fixture.0.join("one/manifest.json");
     let mut manifest: serde_json::Value =
         serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
-    assert_eq!(manifest["validation"]["leaves"], 400);
+    assert_eq!(manifest["validation"]["leaves"], 50000);
+    assert!(manifest["chunks"].as_array().unwrap().len() > 1);
     let expected = fs::read(fixture.0.join("one.rad")).unwrap();
     let temporary = PathBuf::from(manifest["temporary_output"].as_str().unwrap());
-    fs::write(&temporary, &expected[..100]).unwrap();
+    let mut trailing = expected.clone();
+    trailing.extend_from_slice(b"uncommitted trailing bytes");
+    fs::write(&temporary, trailing).unwrap();
     fs::remove_file(fixture.0.join("one.rad")).unwrap();
     manifest["complete"] = false.into();
     manifest["validation"] = serde_json::Value::Null;
-    manifest["chunks"] = serde_json::json!([]);
+    // Keep the first durable chunk. Resume must verify and reuse it, discard
+    // the uncommitted tail, and regenerate the remaining short final chunk.
+    manifest["chunks"].as_array_mut().unwrap().truncate(1);
     fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
     success(fixture.operation("one", "--resume"));
     assert_eq!(expected, fs::read(fixture.0.join("one.rad")).unwrap());
@@ -251,4 +256,61 @@ fn job_object_rejects_commit_before_worker_load() {
         String::from_utf8_lossy(&output.stderr)
     );
     success(fixture.operation("job", "--resume"));
+}
+
+#[cfg(feature = "ooc-test-hooks")]
+#[test]
+fn killed_coordinator_releases_worker_before_immediate_resume() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(50, 0, false);
+    let mut child = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--out-of-core")
+        .arg(input)
+        .arg(format!("--output={}", fixture.0.join("job.rad").display()))
+        .arg(format!("--job-dir={}", fixture.0.join("job").display()))
+        .env("SPARK_OOC_FAULT", "worker-pause-0")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    let start = std::time::Instant::now();
+    while !fixture.0.join("job/workers/00000000.ready").exists() {
+        if start.elapsed().as_secs() > 15 {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!("worker did not acquire its lease");
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    child.kill().unwrap();
+    child.wait().unwrap();
+    success(fixture.operation("job", "--resume"));
+    assert_eq!(
+        spark_ooc::validate::file(&fixture.0.join("job.rad"))
+            .unwrap()
+            .leaves,
+        50
+    );
+}
+
+#[cfg(all(windows, feature = "ooc-test-hooks"))]
+#[test]
+fn confirmed_limit_failure_subdivides_only_failed_bucket() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(32769, 0, false);
+    let output = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--out-of-core")
+        .arg(input)
+        .arg(format!("--output={}", fixture.0.join("job.rad").display()))
+        .arg(format!("--job-dir={}", fixture.0.join("job").display()))
+        .arg("--workers=2")
+        .env("SPARK_OOC_FAULT", "worker-limit-0")
+        .output()
+        .unwrap();
+    success(output);
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(fixture.0.join("job/manifest.json")).unwrap()).unwrap();
+    assert!(manifest["buckets"].as_array().unwrap().len() >= 2);
+    assert!(manifest["subtrees"].get("0").is_none());
+    assert_eq!(manifest["validation"]["leaves"], 32769);
 }

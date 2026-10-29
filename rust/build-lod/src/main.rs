@@ -403,6 +403,11 @@ fn process_file_lod_tsplat<TS: SplatReceiver + TsplatArray + SplatGetter>(filena
 
 fn show_usage_exit() {
     eprintln!("Usage: build-lod");
+    eprintln!("  --out-of-core <input.ply> --output=<file.rad> --job-dir=<directory>");
+    eprintln!("    [--memory-gib=64] [--workers=8] [--bucket-splats=2000000] [--max-sh=0|1]");
+    eprintln!("  --resume --job-dir=<directory> [--memory-gib=64] [--workers=8]");
+    eprintln!("  --cleanup --job-dir=<directory> | --validate-rad <file.rad>");
+    eprintln!("Legacy conversion:");
     eprintln!("  [--unlod]                                       // Remove LoD nodes with children from file");
     eprintln!("  [--csplat] [--gsplat]                           // Use compact (csplat) or higher-precision (default gsplat) splat encoding");
     eprintln!("  [--quick] [--quality]                           // Use quick (tiny-lod) or quality (bhatt-lod) LoD method (default quality)");

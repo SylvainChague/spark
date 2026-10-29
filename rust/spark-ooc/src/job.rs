@@ -92,6 +92,12 @@ impl Job {
                     .context("scratch size overflow")?;
             }
         }
+        if self.manifest.temporary_output.is_file() {
+            storage::reject_links(&self.manifest.temporary_output)?;
+            bytes = bytes
+                .checked_add(self.manifest.temporary_output.metadata()?.len())
+                .context("scratch size overflow")?;
+        }
         self.manifest.scratch_high_water_bytes = self.manifest.scratch_high_water_bytes.max(bytes);
         storage::atomic_json(&self.root.join("manifest.json"), &self.manifest)
     }
@@ -204,8 +210,15 @@ pub fn dispatch(args: Vec<OsString>) -> Option<Result<()>> {
 }
 fn run(args: Vec<OsString>) -> Result<()> {
     if args.first().is_some_and(|v| v == "--ooc-worker") {
-        ensure!(args.len() == 3, "invalid worker arguments");
-        return worker(Path::new(&args[1]), Path::new(&args[2]));
+        ensure!(args.len() == 4, "invalid worker arguments");
+        return worker(
+            Path::new(&args[1]),
+            Path::new(&args[2]),
+            args[3]
+                .to_str()
+                .context("invalid coordinator PID")?
+                .parse()?,
+        );
     }
     if args.first().is_some_and(|v| v == "--validate-rad") {
         ensure!(args.len() == 2, "usage: --validate-rad <file.rad>");
@@ -376,6 +389,17 @@ fn run(args: Vec<OsString>) -> Result<()> {
     if cleanup {
         return clean(&mut job);
     }
+    let mut expected_temporary = job.manifest.output.as_os_str().to_os_string();
+    expected_temporary.push(".spark-ooc.partial");
+    ensure!(
+        job.manifest.output.is_absolute()
+            && job.manifest.temporary_output == PathBuf::from(expected_temporary),
+        "invalid job output paths"
+    );
+    ensure!(
+        job.manifest.output != Path::new(&job.manifest.source.path),
+        "output aliases source"
+    );
     if job.manifest.complete {
         verify_final(&job)?;
         storage::atomic_json(&job.root.join("receipt.json"), &job.manifest)?;
@@ -608,6 +632,8 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
                 .clone();
             let request = request_name(id);
             let receipt = receipt_name(id);
+            let lease_name = format!("workers/{id:08}.lease");
+            job.manifest.scratch.insert(lease_name.clone());
             job.own_json(&request);
             job.own_json(&receipt);
             job.own_record(&format!("subtrees/bucket-{id:08}.records"));
@@ -615,6 +641,39 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
             job.manifest.scratch.insert(log.clone());
             job.save()?;
             fs::create_dir_all(job.root.join("workers"))?;
+            let lease = OpenOptions::new()
+                .read(true)
+                .write(true)
+                .create(true)
+                .truncate(false)
+                .open(storage::owned(&job.root, &lease_name)?)?;
+            // An old worker can briefly outlive a killed coordinator. Never
+            // discard its files while it still owns the bucket lease.
+            let deadline = Instant::now() + Duration::from_secs(5);
+            loop {
+                if lease.try_lock_exclusive().is_ok() {
+                    break;
+                }
+                ensure!(
+                    Instant::now() < deadline,
+                    "previous worker for bucket {id} is still shutting down"
+                );
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            let finished_receipt = storage::owned(&job.root, &receipt)?;
+            if finished_receipt.exists() {
+                let previous: WorkerReceipt = read_json(&finished_receipt)?;
+                if let Some(subtree) = previous.subtree {
+                    ensure!(
+                        previous.producer == BUILD && subtree.input_sha256 == bucket.sha256,
+                        "late worker identity mismatch"
+                    );
+                    storage::verify(&job.root, &subtree.artifact, job.manifest.source.output_sh)?;
+                    job.manifest.subtrees.insert(id, subtree);
+                    job.save()?;
+                    continue;
+                }
+            }
             job.discard_uncommitted(&format!("subtrees/bucket-{id:08}.records"))?;
             let old_receipt = storage::owned(&job.root, &receipt)?;
             if old_receipt.exists() {
@@ -640,6 +699,7 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
                 .arg("--ooc-worker")
                 .arg(&job.root)
                 .arg(&request_path)
+                .arg(std::process::id().to_string())
                 .stdin(Stdio::piped())
                 .stdout(stdout)
                 .stderr(stderr)
@@ -655,6 +715,7 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
             let mut stdin = child.stdin.take().context("worker start pipe missing")?;
             stdin.write_all(b"G")?;
             stdin.flush()?;
+            drop(lease);
             running.push(Running {
                 child,
                 _stdin: stdin,
@@ -750,7 +811,8 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
     job.save()
 }
 
-fn worker(root: &Path, request: &Path) -> Result<()> {
+fn worker(root: &Path, request: &Path, parent: u32) -> Result<()> {
+    resources::parent_death_guard(parent)?;
     let mut gate = [0];
     std::io::stdin().read_exact(&mut gate)?;
     ensure!(gate == *b"G", "invalid worker start gate");
@@ -767,6 +829,25 @@ fn worker(root: &Path, request: &Path) -> Result<()> {
         request.producer == BUILD,
         "worker producer differs from coordinator"
     );
+    let lease = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(storage::owned(
+            root,
+            &format!("workers/{:08}.lease", request.bucket.id),
+        )?)?;
+    lease.lock_exclusive()?;
+    resources::parent_death_guard(parent)?;
+    #[cfg(feature = "test-hooks")]
+    if std::env::var("SPARK_OOC_FAULT")
+        .is_ok_and(|v| v == format!("worker-pause-{}", request.bucket.id))
+    {
+        fs::write(
+            storage::owned(root, &format!("workers/{:08}.ready", request.bucket.id))?,
+            b"lease held",
+        )?;
+        std::thread::sleep(Duration::from_secs(30));
+    }
     crate::faults::checkpoint(&format!("worker-{}", request.bucket.id));
     #[cfg(all(windows, feature = "test-hooks"))]
     if std::env::var("SPARK_OOC_FAULT")

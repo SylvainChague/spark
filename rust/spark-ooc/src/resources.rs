@@ -68,6 +68,9 @@ mod platform {
             );
             let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
             limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+            if budget.is_none() {
+                limits.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            }
             limits.ProcessMemoryLimit = usize::try_from(PROCESS_LIMIT)?;
             if let Some(budget) = budget {
                 limits.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_JOB_MEMORY;
@@ -179,6 +182,9 @@ mod platform {
             peak_bytes: info.PeakPagefileUsage as u64,
         })
     }
+    pub fn parent_death_guard(_: u32) -> Result<()> {
+        Ok(())
+    }
 }
 
 #[cfg(target_os = "linux")]
@@ -196,9 +202,6 @@ mod platform {
         pub fn limit_pids(&self) -> std::collections::BTreeSet<u32> {
             Default::default()
         }
-        pub fn measurement(&self) -> Result<Measurement> {
-            self_measurement()
-        }
     }
     pub fn worker_limit() -> Result<()> {
         let limit = libc::rlimit {
@@ -209,6 +212,17 @@ mod platform {
             unsafe { libc::setrlimit(libc::RLIMIT_AS, &limit) } == 0,
             "cannot enforce RLIMIT_AS: {}",
             std::io::Error::last_os_error()
+        );
+        Ok(())
+    }
+    pub fn parent_death_guard(parent: u32) -> Result<()> {
+        ensure!(
+            unsafe { libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL) } == 0,
+            "cannot enforce worker lifetime guard"
+        );
+        ensure!(
+            unsafe { libc::getppid() } as u32 == parent,
+            "coordinator exited before worker guard"
         );
         Ok(())
     }

@@ -226,3 +226,34 @@ pub fn array_from_records(records: &[Record], sh: usize, with_children: bool) ->
     }
     a
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn canonical_records_preserve_every_stored_bit() -> Result<()> {
+        // Include signed zero, subnormals and NaN payloads: serialization must
+        // be bit preserving even though ingestion rejects non-finite records.
+        for sh in [0, 1] {
+            let mut bytes = [0_u8; 66];
+            for (i, byte) in bytes.iter_mut().enumerate() {
+                *byte = (i * 73 + 19) as u8;
+            }
+            bytes[..8].copy_from_slice(&(u32::MAX as u64 + 123).to_le_bytes());
+            bytes[20..22].copy_from_slice(&0x8000_u16.to_le_bytes());
+            bytes[22..24].copy_from_slice(&1_u16.to_le_bytes());
+            bytes[24..26].copy_from_slice(&0x7e51_u16.to_le_bytes());
+            let n = Record::size(sh);
+            bytes[n - 6..n - 4].copy_from_slice(&1_u16.to_le_bytes());
+            bytes[n - 4..n].copy_from_slice(&2_u32.to_le_bytes());
+            let record = Record::decode(sh, &bytes[..n])?;
+            let array = array_from_records(&[record.clone()], sh, true);
+            let restored = Record::from_array(&array, 0, record.source)?;
+            let mut encoded = [0; 66];
+            restored.encode(sh, &mut encoded);
+            assert_eq!(&bytes[..n], &encoded[..n]);
+            assert!(restored.validate(sh).is_err());
+        }
+        Ok(())
+    }
+}
