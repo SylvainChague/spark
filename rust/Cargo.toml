@@ -2,7 +2,6 @@
 members = [
     "build-lod",
     "spark-ooc",
-    "spark-ooc",
     "spark-rs",
     "spark-lib",
 ]

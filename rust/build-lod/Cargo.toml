@@ -10,11 +10,13 @@ repository.workspace = true
 [features]
 default = ["gpu"]
 gpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck", "dep:half"]
+ooc-test-hooks = ["spark-ooc/test-hooks"]
 
 [dependencies]
 anyhow.workspace = true
 serde_json.workspace = true
 spark-lib = { path = "../spark-lib" }
+spark-ooc = { path = "../spark-ooc" }
 wgpu = { workspace = true, optional = true }
 pollster = { workspace = true, optional = true }
 bytemuck = { workspace = true, optional = true }

@@ -422,6 +422,13 @@ fn show_usage_exit() {
 }
 
 fn main() {
+    if let Some(result) = spark_ooc::dispatch(std::env::args_os().skip(1).collect()) {
+        if let Err(error) = result {
+            eprintln!("Out-of-core conversion failed: {error:#}");
+            std::process::exit(1);
+        }
+        return;
+    }
     let args: Vec<String> = std::env::args().skip(1).collect();
 
     let mut options = BuildLodOptions::default();

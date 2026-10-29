@@ -1,0 +1,254 @@
+use std::{
+    fs,
+    io::Write,
+    path::{Path, PathBuf},
+    process::{Command, Output},
+    sync::atomic::{AtomicU64, Ordering},
+};
+
+struct Fixture(PathBuf);
+impl Fixture {
+    fn new() -> Self {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "spark-ooc-integration-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+    fn ply(&self, count: usize, sh: usize, coincident: bool) -> PathBuf {
+        let path = self.0.join("input.ply");
+        let mut file = fs::File::create(&path).unwrap();
+        writeln!(
+            file,
+            "ply\nformat binary_little_endian 1.0\nelement vertex {count}"
+        )
+        .unwrap();
+        let mut names: Vec<String> = ["x", "y", "z", "f_dc_0", "f_dc_1", "f_dc_2"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let rest = [0, 9, 24, 45][sh];
+        names.extend((0..rest).map(|i| format!("f_rest_{i}")));
+        names.extend(
+            [
+                "opacity", "scale_0", "scale_1", "scale_2", "rot_0", "rot_1", "rot_2", "rot_3",
+            ]
+            .iter()
+            .map(|s| s.to_string()),
+        );
+        for name in &names {
+            writeln!(file, "property float {name}").unwrap();
+        }
+        writeln!(file, "end_header").unwrap();
+        for i in 0..count {
+            let t = i as f32;
+            let xyz = if coincident {
+                [0.0; 3]
+            } else {
+                [(t * 3.1).sin(), (t * 1.7).cos(), t * 0.02]
+            };
+            let mut values = xyz.to_vec();
+            values.extend([0.2, 0.4, 0.6]);
+            values.extend((0..rest).map(|j| (j as f32 + t) * 0.0001));
+            values.extend([0.8, -3.0, -2.5, -2.0, 1.0, 0.0, 0.0, 0.0]);
+            for value in values {
+                file.write_all(&value.to_le_bytes()).unwrap();
+            }
+        }
+        path
+    }
+    fn convert(
+        &self,
+        input: &Path,
+        name: &str,
+        workers: usize,
+        cap: usize,
+        extra: &[&str],
+    ) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_build-lod"))
+            .arg("--out-of-core")
+            .arg(input)
+            .arg(format!(
+                "--output={}",
+                self.0.join(format!("{name}.rad")).display()
+            ))
+            .arg(format!("--job-dir={}", self.0.join(name).display()))
+            .arg(format!("--workers={workers}"))
+            .arg("--memory-gib=16")
+            .arg(format!("--bucket-splats={cap}"))
+            .args(extra)
+            .output()
+            .unwrap()
+    }
+    fn operation(&self, name: &str, operation: &str) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_build-lod"))
+            .arg(operation)
+            .arg(format!("--job-dir={}", self.0.join(name).display()))
+            .output()
+            .unwrap()
+    }
+}
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        assert_eq!(self.0.parent(), Some(std::env::temp_dir().as_path()));
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+fn success(output: Output) {
+    assert!(
+        output.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn worker_counts_resume_and_cleanup_preserve_output() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(400, 1, false);
+    success(fixture.convert(&input, "one", 1, 130, &[]));
+    success(fixture.convert(&input, "two", 2, 130, &[]));
+    assert_eq!(
+        fs::read(fixture.0.join("one.rad")).unwrap(),
+        fs::read(fixture.0.join("two.rad")).unwrap()
+    );
+    let manifest_path = fixture.0.join("one/manifest.json");
+    let mut manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+    assert_eq!(manifest["validation"]["leaves"], 400);
+    let expected = fs::read(fixture.0.join("one.rad")).unwrap();
+    let temporary = PathBuf::from(manifest["temporary_output"].as_str().unwrap());
+    fs::write(&temporary, &expected[..100]).unwrap();
+    fs::remove_file(fixture.0.join("one.rad")).unwrap();
+    manifest["complete"] = false.into();
+    manifest["validation"] = serde_json::Value::Null;
+    manifest["chunks"] = serde_json::json!([]);
+    fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+    success(fixture.operation("one", "--resume"));
+    assert_eq!(expected, fs::read(fixture.0.join("one.rad")).unwrap());
+    fs::write(fixture.0.join("one/unrelated.txt"), "preserve me").unwrap();
+    success(fixture.operation("one", "--cleanup"));
+    assert!(fixture.0.join("one/receipt.json").is_file());
+    assert!(fixture.0.join("one/ingest.json").is_file());
+    assert!(fixture.0.join("one/unrelated.txt").is_file());
+    assert!(!fixture.0.join("one/canonical.records").exists());
+    assert!(input.is_file());
+    success(fixture.operation("one", "--resume"));
+}
+
+#[test]
+fn coincident_single_and_clamped_inputs() {
+    for (count, degree, coincident, extra) in [
+        (1, 0, false, vec![]),
+        (90, 1, true, vec![]),
+        (80, 3, false, vec!["--max-sh=1"]),
+    ] {
+        let fixture = Fixture::new();
+        let input = fixture.ply(count, degree, coincident);
+        success(fixture.convert(&input, "job", 2, 32, &extra));
+        assert_eq!(
+            spark_ooc::validate::file(&fixture.0.join("job.rad"))
+                .unwrap()
+                .leaves,
+            count as u64
+        );
+    }
+}
+
+#[test]
+fn invalid_options_and_empty_input_do_not_create_work() {
+    for (count, degree, extra) in [
+        (10, 3, vec![]),
+        (0, 0, vec![]),
+        (10, 0, vec!["--quality"]),
+        (10, 0, vec!["--max-sh=2"]),
+    ] {
+        let fixture = Fixture::new();
+        let input = fixture.ply(count, degree, false);
+        assert!(!fixture
+            .convert(&input, "job", 1, 100, &extra)
+            .status
+            .success());
+        assert!(!fixture.0.join("job").exists());
+        assert!(!fixture.0.join("job.rad").exists());
+    }
+}
+
+#[test]
+fn corrupted_checkpoint_stops_resume_and_incomplete_cleanup() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(20, 0, false);
+    success(fixture.convert(&input, "job", 1, 100, &[]));
+    let path = fixture.0.join("job/manifest.json");
+    let mut manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    manifest["complete"] = false.into();
+    fs::write(&path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+    fs::write(fixture.0.join("job/canonical.records"), [0; 48]).unwrap();
+    assert!(!fixture.operation("job", "--resume").status.success());
+    assert!(!fixture.operation("job", "--cleanup").status.success());
+    assert!(fixture.0.join("job.rad").exists());
+}
+
+#[cfg(feature = "ooc-test-hooks")]
+#[test]
+fn injected_failures_preserve_restart_boundaries() {
+    for point in [
+        "spool-disk-full",
+        "record-commit",
+        "ingest-receipt",
+        "worker-0",
+        "worker-receipt",
+        "output-before-manifest",
+        "publish-manifest",
+    ] {
+        let fixture = Fixture::new();
+        let input = fixture.ply(35, 1, false);
+        let output = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+            .arg("--out-of-core")
+            .arg(input)
+            .arg(format!("--output={}", fixture.0.join("job.rad").display()))
+            .arg(format!("--job-dir={}", fixture.0.join("job").display()))
+            .arg("--workers=1")
+            .env("SPARK_OOC_FAULT", point)
+            .output()
+            .unwrap();
+        assert!(!output.status.success(), "fault {point} did not fire");
+        success(fixture.operation("job", "--resume"));
+        assert_eq!(
+            spark_ooc::validate::file(&fixture.0.join("job.rad"))
+                .unwrap()
+                .leaves,
+            35
+        );
+        assert!(fixture.0.join("job/receipt.json").is_file());
+        assert!(!fixture.0.join("job.rad.spark-ooc.partial").exists());
+    }
+}
+
+#[cfg(all(windows, feature = "ooc-test-hooks"))]
+#[test]
+fn job_object_rejects_commit_before_worker_load() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(20, 0, false);
+    let output = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--out-of-core")
+        .arg(input)
+        .arg(format!("--output={}", fixture.0.join("job.rad").display()))
+        .arg(format!("--job-dir={}", fixture.0.join("job").display()))
+        .arg("--workers=1")
+        .env("SPARK_OOC_FAULT", "worker-limit-0")
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("still exceeds memory/fanout guard"),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    success(fixture.operation("job", "--resume"));
+}

@@ -1,0 +1,241 @@
+use crate::records::{Bounds, Record, IO_BUFFER};
+use anyhow::{ensure, Context, Result};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::{
+    fs::{self, File, OpenOptions},
+    io::{BufWriter, Read, Write},
+    path::{Component, Path, PathBuf},
+};
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Artifact {
+    pub path: String,
+    pub bytes: u64,
+    pub sha256: String,
+    pub count: u64,
+    pub bounds: Bounds,
+}
+
+pub fn reject_links(path: &Path) -> Result<()> {
+    for ancestor in path.ancestors() {
+        if let Ok(meta) = fs::symlink_metadata(ancestor) {
+            ensure!(
+                !meta.file_type().is_symlink(),
+                "links are not allowed in job paths: {}",
+                ancestor.display()
+            );
+            #[cfg(windows)]
+            {
+                use std::os::windows::fs::MetadataExt;
+                ensure!(
+                    meta.file_attributes() & 0x400 == 0,
+                    "reparse points are not allowed in job paths: {}",
+                    ancestor.display()
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn owned(root: &Path, relative: &str) -> Result<PathBuf> {
+    let path = Path::new(relative);
+    ensure!(
+        !relative.is_empty() && path.components().all(|c| matches!(c, Component::Normal(_))),
+        "invalid job-owned path {relative}"
+    );
+    let path = root.join(path);
+    reject_links(&path)?;
+    ensure!(path.starts_with(root), "job path escapes root");
+    Ok(path)
+}
+
+pub fn sha256_file(path: &Path) -> Result<String> {
+    let mut file = File::open(path)?;
+    let mut buffer = vec![0; IO_BUFFER];
+    let mut hash = Sha256::new();
+    loop {
+        let n = file.read(&mut buffer)?;
+        if n == 0 {
+            break;
+        }
+        hash.update(&buffer[..n]);
+    }
+    Ok(format!("{:x}", hash.finalize()))
+}
+
+pub fn verify(root: &Path, artifact: &Artifact, sh: usize) -> Result<()> {
+    let path = owned(root, &artifact.path)?;
+    ensure!(
+        artifact.bytes
+            == artifact
+                .count
+                .checked_mul(Record::size(sh) as u64)
+                .context("record size overflow")?,
+        "inconsistent artifact size"
+    );
+    ensure!(
+        fs::metadata(&path)?.len() == artifact.bytes,
+        "artifact length mismatch: {}",
+        path.display()
+    );
+    ensure!(
+        sha256_file(&path)? == artifact.sha256,
+        "artifact checksum mismatch: {}",
+        path.display()
+    );
+    Ok(())
+}
+
+pub fn require_space(directory: &Path, bytes: u64) -> Result<()> {
+    let available = fs2::available_space(directory)?;
+    ensure!(
+        available >= bytes.saturating_add(256 * 1024 * 1024),
+        "insufficient scratch space in {}: need {} bytes plus 256 MiB reserve, available {}",
+        directory.display(),
+        bytes,
+        available
+    );
+    Ok(())
+}
+
+pub fn atomic_replace(from: &Path, to: &Path) -> Result<()> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        use windows_sys::Win32::Storage::FileSystem::{
+            MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH,
+        };
+        let from: Vec<u16> = from.as_os_str().encode_wide().chain(Some(0)).collect();
+        let to: Vec<u16> = to.as_os_str().encode_wide().chain(Some(0)).collect();
+        ensure!(
+            unsafe {
+                MoveFileExW(
+                    from.as_ptr(),
+                    to.as_ptr(),
+                    MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+                )
+            } != 0,
+            "atomic rename failed: {}",
+            std::io::Error::last_os_error()
+        );
+    }
+    #[cfg(not(windows))]
+    {
+        fs::rename(from, to)?;
+        File::open(to.parent().context("missing parent")?)?.sync_all()?;
+    }
+    Ok(())
+}
+
+pub fn atomic_json<T: Serialize>(path: &Path, value: &T) -> Result<()> {
+    reject_links(path)?;
+    let temporary = path.with_extension("json.new");
+    reject_links(&temporary)?;
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(&temporary)?;
+    serde_json::to_writer_pretty(&mut file, value)?;
+    file.write_all(b"\n")?;
+    file.sync_all()?;
+    drop(file);
+    atomic_replace(&temporary, path)
+}
+
+struct HashWriter {
+    file: File,
+    hash: Sha256,
+    bytes: u64,
+}
+impl Write for HashWriter {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        let n = self.file.write(bytes)?;
+        self.hash.update(&bytes[..n]);
+        self.bytes += n as u64;
+        Ok(n)
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.file.flush()
+    }
+}
+
+pub struct RecordWriter {
+    writer: BufWriter<HashWriter>,
+    root: PathBuf,
+    relative: String,
+    temporary: PathBuf,
+    sh: usize,
+    count: u64,
+    bounds: Bounds,
+}
+impl RecordWriter {
+    pub fn create(root: &Path, relative: &str, sh: usize) -> Result<Self> {
+        ensure!(sh <= 1, "unsupported SH degree");
+        let path = owned(root, relative)?;
+        fs::create_dir_all(path.parent().unwrap())?;
+        ensure!(
+            !path.exists(),
+            "checkpoint already exists: {}",
+            path.display()
+        );
+        let temporary = path.with_extension("partial");
+        reject_links(&temporary)?;
+        // This name is exclusively owned by the locked job and was never committed.
+        let file = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .open(&temporary)?;
+        Ok(Self {
+            writer: BufWriter::with_capacity(
+                IO_BUFFER,
+                HashWriter {
+                    file,
+                    hash: Sha256::new(),
+                    bytes: 0,
+                },
+            ),
+            root: root.to_path_buf(),
+            relative: relative.into(),
+            temporary,
+            sh,
+            count: 0,
+            bounds: Bounds::empty(),
+        })
+    }
+    pub fn push(&mut self, record: &Record) -> Result<()> {
+        crate::faults::io_failure("spool-disk-full")?;
+        let mut bytes = [0; 66];
+        record.encode(self.sh, &mut bytes);
+        self.writer.write_all(&bytes[..Record::size(self.sh)])?;
+        self.count += 1;
+        self.bounds.add(record.splat.center);
+        Ok(())
+    }
+    pub fn finish(mut self) -> Result<Artifact> {
+        self.writer.flush()?;
+        let writer = self.writer.into_inner().map_err(|e| e.into_error())?;
+        writer.file.sync_all()?;
+        drop(writer.file);
+        let artifact = Artifact {
+            path: self.relative,
+            bytes: writer.bytes,
+            sha256: format!("{:x}", writer.hash.finalize()),
+            count: self.count,
+            bounds: self.bounds,
+        };
+        let destination = owned(&self.root, &artifact.path)?;
+        ensure!(
+            !destination.exists(),
+            "checkpoint destination appeared during write"
+        );
+        fs::rename(&self.temporary, &destination)?;
+        #[cfg(unix)]
+        File::open(destination.parent().unwrap())?.sync_all()?;
+        crate::faults::checkpoint("record-commit");
+        Ok(artifact)
+    }
+}

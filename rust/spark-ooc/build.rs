@@ -41,5 +41,25 @@ fn main() {
     }
     hash.update(env::var("TARGET").unwrap());
     hash.update(env::var("PROFILE").unwrap());
+    let mut configuration: Vec<_> = env::vars()
+        .filter(|(key, _)| {
+            key.starts_with("CARGO_FEATURE_")
+                || key.starts_with("CARGO_CFG_")
+                || key == "CARGO_ENCODED_RUSTFLAGS"
+        })
+        .collect();
+    configuration.sort();
+    for (key, value) in configuration {
+        hash.update(key);
+        hash.update([0]);
+        hash.update(value);
+        hash.update([0]);
+    }
+    let compiler = std::process::Command::new(env::var("RUSTC").unwrap())
+        .arg("-vV")
+        .output()
+        .expect("query rustc identity");
+    assert!(compiler.status.success());
+    hash.update(compiler.stdout);
     println!("cargo:rustc-env=SPARK_OOC_BUILD_ID={:x}", hash.finalize());
 }
