@@ -162,9 +162,7 @@ pub fn split(
         vec![0_u32; CELLS]
     };
     let group_counts = if coincident {
-        (0..source.count.div_ceil(target))
-            .map(|i| (source.count - i * target).min(target))
-            .collect::<Vec<_>>()
+        coincident_groups(source.count, target)?
     } else {
         let mut group = 0_u32;
         let mut count = 0;
@@ -323,4 +321,30 @@ pub fn split(
         "spatial subdivision made no progress"
     );
     Ok((artifact, buckets))
+}
+
+fn coincident_groups(count: u64, target: u64) -> Result<Vec<u64>> {
+    ensure!(target > 0, "zero partition target");
+    let groups = count.div_ceil(target);
+    ensure!(
+        groups <= 1_000_000,
+        "partition metadata exceeds bounded coordinator capacity"
+    );
+    Ok((0..groups)
+        .map(|i| (count - i * target).min(target))
+        .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn billion_coincident_records_have_bounded_partition_metadata() {
+        assert!(coincident_groups(1_000_000_000, 1).is_err());
+        assert_eq!(
+            coincident_groups(1_000_000_000, 2_000_000).unwrap(),
+            vec![2_000_000; 500]
+        );
+        assert_eq!(coincident_groups(10, 4).unwrap(), vec![4, 4, 2]);
+    }
 }
