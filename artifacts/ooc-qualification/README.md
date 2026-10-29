@@ -20,7 +20,10 @@ in order B,C,C,B,B,C. Every measured conversion includes the same independent
 complete validation. Input staging and hashing occur before the measurement.
 Cache state is uncontrolled and recorded; there is no cache-flush claim.
 The matched stage waits for `matched-ready.json` so capacity-output transfers
-and consumer checks can finish before timed baseline/candidate work begins.
+finish before timed baseline/candidate work begins. Remaining Unity checks run
+on the separate local workstation and can overlap remote measurements without
+competing for station 17's CPU, memory or disk. No model transfers run during
+the matched measurements.
 
 ## Completed conversion evidence
 
@@ -62,7 +65,7 @@ locally and on station 17. A second interruption after all 500 subtrees and
 A local `MoveFileExW` reproduction confirmed that an open destination can block
 replacement even with `FileShare.Delete`. Live monitoring now reads only the
 supervisor's retry-protected status, leaving native checkpoints closed until
-process completion. The same candidate is resuming through
+process completion. The same candidate resumed through
 `tools/ooc/resume_capacity.py`; its output is
 classified as interrupted-and-resumed capacity evidence, never a fresh timing
 measurement. `synthetic-1b-6a6d80d/interruption/` records the diagnosis. The
@@ -79,6 +82,17 @@ bytes, with eight concurrent workers during hierarchy construction. Scratch
 high-water was 257,361,982,439 bytes. The input retained exactly one billion
 splats, constructed from 500 spatially separated copies of the validated 2M
 real-data prefix. This is synthetic capacity evidence.
+
+The complete 1.419B-node synthetic output imported into Unity 6000.5.8f1 in
+804.85 s. An unnecessary helper-triggered repeat import also passed in 773.72 s;
+both produced import result `37a2c36d181bc3b443cc997af5b69ca1`. The imported
+asset reports all 21,655 chunks, SH1 and RDF coordinates. The helper now loads an
+existing asset before requesting explicit import; that correction still needs
+its separate reuse check. `unity-import-command.json`, `unity-import-log.txt`
+and `transfer.json` retain the evidence. Representative rendering is pending
+while a separate active chat changes the Unity consumer. Those consumer changes
+are outside this converter implementation and will be recorded separately if
+the rendering checks use them.
 
 `synthetic-1b-6a6d80d/` retains the construction, failures, recovery and native
 receipts. Timings span multiple processes: ingestion and partition belong to
@@ -135,8 +149,11 @@ Linux benchmarks have not been qualified.
 The replacement 824M conversion, independent validation, complete Unity import
 and representative render checks have completed. The synthetic one-billion
 conversion and independent validation have completed after two diagnosed I/O
-interruptions and verified resumes. Its complete Unity import and representative
-streaming/render checks, and all six matched timing runs remain separate gates.
+interruptions and verified resumes. Its complete Unity import has also passed.
+Representative synthetic streaming/render checks and the six matched timing
+runs remain separate gates. The matched B,C,C,B,B,C sequence started on station
+17 at 2026-10-29 16:00 UTC; `matched-226m-6a6d80d/` retains its preflight and
+launch receipts. The installed stock converter remains the baseline.
 Final receipts will supersede this status as those stages complete. A synthetic
 one-billion result is capacity evidence only; real-scene one-billion quality
 qualification remains outstanding even after it passes.

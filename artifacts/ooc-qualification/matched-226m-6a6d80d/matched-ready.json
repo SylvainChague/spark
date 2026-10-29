@@ -1,0 +1,12 @@
+{
+    "at":  "2026-10-29T16:00:29.0339504Z",
+    "ready":  true,
+    "candidate_sha256":  "892145c51e656b672749e8b342c4881451a7e4cfec6856bb6bcca92f460baa35",
+    "baseline_sha256":  "8295710a3bdd333de332650c91e56eb60050e09b9640882a8fd08cd07ae37ff5",
+    "real824_unity_complete":  true,
+    "synthetic_unity_complete":  true,
+    "synthetic_unity_import_evidence":  "Unity Editor log import result 37a2c36d181bc3b443cc997af5b69ca1, 804.846 seconds",
+    "capacity_transfers_complete":  true,
+    "remaining_local_checks":  "Synthetic repeat import and representative rendering remain local; no further model transfers during timed runs",
+    "synthetic_rad_sha256":  "003672c6ced657563c75b71922892590e22f25d8edb9b6740a70f1e942bdce48"
+}

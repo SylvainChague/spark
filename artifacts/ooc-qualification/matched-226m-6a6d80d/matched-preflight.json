@@ -1,0 +1,13 @@
+{
+    "at":  "2026-10-29T16:00:28.9867510Z",
+    "machine":  "DESKTOP-MU0V3TE",
+    "cpu_count":  64,
+    "free_memory_bytes":  128822243328,
+    "free_disk_bytes":  828144295936,
+    "baseline_sha256":  "8295710a3bdd333de332650c91e56eb60050e09b9640882a8fd08cd07ae37ff5",
+    "candidate_sha256":  "892145c51e656b672749e8b342c4881451a7e4cfec6856bb6bcca92f460baa35",
+    "active_relevant_processes":  [
+
+                                  ],
+    "cache_policy":  "No cache flush; source staged and hashed before timing; alternating B,C,C,B,B,C; OS cache uncontrolled"
+}

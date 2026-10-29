@@ -1,0 +1,11 @@
+{
+  "source": "workstation17:E:/SparkOocQualification/20261029-6a6d80d/synthetic-1b/01-candidate/input-lod.rad",
+  "target": "E:\\UnityProjects\\gsplat-unity-playground-2\\Temp\\OocQualification\\spark-ooc-synthetic-1b-6a6d80d.rad",
+  "bytes": 31698977712,
+  "sha256": "003672c6ced657563c75b71922892590e22f25d8edb9b6740a70f1e942bdce48",
+  "started_utc": "2026-10-29T15:37:03.8089021Z",
+  "copy_finished_utc": "2026-10-29T15:41:35.4856439Z",
+  "verified_utc": "2026-10-29T15:42:12.5682256Z",
+  "seconds_including_hash": 308.7593235,
+  "note": "Transfer began after native and independent validation completed, before matched timing runs."
+}

@@ -1,0 +1,14 @@
+{
+    "at": "2026-10-29T16:09:03.9023296Z",
+    "phase": "complete",
+    "asset": "Assets/OocQualification/spark-ooc-synthetic-1b-6a6d80d.rad",
+    "unity": "6000.5.8f1",
+    "graphics": "Direct3D12",
+    "coordinates": "RDF",
+    "error": "",
+    "timingScope": "Command execution only; may exclude automatic import before MCP execution.",
+    "seconds": 773.8522936999943,
+    "nodes": 1419132652,
+    "chunks": 21655,
+    "maxSh": 1
+}

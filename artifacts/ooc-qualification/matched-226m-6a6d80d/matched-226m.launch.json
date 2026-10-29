@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-29T16:00:29.097109+00:00",
+  "pid": 8428,
+  "command": [
+    "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+    "-B",
+    "E:\\SparkOocQualification\\20261029-6a6d80d\\tools-matched-final\\qualify.py",
+    "--source",
+    "D:\\3DGS\\ChateaudOexVolDrone\\Datasets\\Chateau_dOex_v2_Tiles\\campaigns\\mrsc-sixteen-blend5m-sh1-20261028\\MRSC-R2C5-R5C8-opacity-5m-SH1.ply",
+    "--source-sha256",
+    "59b80086eece9d1360e6118f61ab7827072eb7fa500e73be86bba72d1daf4e01",
+    "--candidate",
+    "E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe",
+    "--baseline",
+    "C:\\Tools\\build-lod.exe",
+    "--baseline-sha256",
+    "8295710a3bdd333de332650c91e56eb60050e09b9640882a8fd08cd07ae37ff5",
+    "--work",
+    "E:\\SparkOocQualification\\20261029-6a6d80d\\matched-226m",
+    "--max-sh",
+    "1",
+    "--mode",
+    "matched"
+  ],
+  "order": [
+    "baseline",
+    "candidate",
+    "candidate",
+    "baseline",
+    "baseline",
+    "candidate"
+  ]
+}
