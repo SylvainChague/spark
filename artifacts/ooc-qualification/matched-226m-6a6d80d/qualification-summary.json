@@ -1,0 +1,207 @@
+{
+  "at": "2026-10-29T22:32:07.536337+00:00",
+  "status": "Windows qualification complete within recorded scope",
+  "producer_commit": "6a6d80d65f632c094fa8a889a588b06896d78539",
+  "executables": {
+    "stock": {
+      "path": "C:\\Tools\\build-lod.exe",
+      "sha256": "8295710a3bdd333de332650c91e56eb60050e09b9640882a8fd08cd07ae37ff5",
+      "unchanged": true
+    },
+    "candidate": {
+      "path": "E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe",
+      "sha256": "892145c51e656b672749e8b342c4881451a7e4cfec6856bb6bcca92f460baa35",
+      "unchanged": true
+    }
+  },
+  "host": "DESKTOP-MU0V3TE",
+  "source_input_splats": 226745462,
+  "retained_input_splats": 226743636,
+  "order": [
+    "01-baseline",
+    "02-candidate",
+    "03-candidate",
+    "04-baseline",
+    "05-baseline",
+    "06-candidate"
+  ],
+  "measurements": [
+    {
+      "round": "01-baseline",
+      "total_seconds": 6889.777459799952,
+      "convert_seconds": 6813.568701099954,
+      "independent_validation_seconds": 76.20844399998896,
+      "rad": {
+        "count": 319606846,
+        "leaves": 226743636,
+        "bytes": 7525636472,
+        "sha256": "1984e091fee3a624b2645af90854f44fd9b72942d77160e88125b29e0da21a2a"
+      },
+      "converter_peak_commit_bytes": 81311383552
+    },
+    {
+      "round": "02-candidate",
+      "total_seconds": 842.5122740999795,
+      "convert_seconds": 770.3103170999675,
+      "independent_validation_seconds": 72.20163930003764,
+      "rad": {
+        "count": 319615122,
+        "leaves": 226743636,
+        "bytes": 7255181704,
+        "sha256": "f89ba087e28692b4fd82b3fcd6f6740810aceee22de7b1791223eb0c9e9e0acd"
+      },
+      "phase_seconds": {
+        "assemble": 0.0005735,
+        "coordinator_session": 768.9356814,
+        "encode": 116.8097871,
+        "hierarchy_wall": 432.3097789,
+        "ingest": 54.7960795,
+        "partition": 51.4975721,
+        "profile": 30.8942047,
+        "validate": 69.7325664
+      },
+      "resources": {
+        "coordinator_peak_commit_bytes": 203116544,
+        "largest_individual_worker_peak_commit_bytes": 1060839424,
+        "actual_concurrency": 8,
+        "buckets": 114,
+        "scratch_high_water_bytes": 58279999029,
+        "configured_budget_gib": 64,
+        "admitted_envelope_gib": 36,
+        "note": "Distinct process peaks; not a measured simultaneous aggregate."
+      }
+    },
+    {
+      "round": "03-candidate",
+      "total_seconds": 852.6644106999738,
+      "convert_seconds": 778.4571723000263,
+      "independent_validation_seconds": 74.20677350001642,
+      "rad": {
+        "count": 319615122,
+        "leaves": 226743636,
+        "bytes": 7255181704,
+        "sha256": "f89ba087e28692b4fd82b3fcd6f6740810aceee22de7b1791223eb0c9e9e0acd"
+      },
+      "phase_seconds": {
+        "assemble": 0.0005532,
+        "coordinator_session": 776.3882128,
+        "encode": 118.0722072,
+        "hierarchy_wall": 435.3837655,
+        "ingest": 54.8367418,
+        "partition": 53.9027772,
+        "profile": 31.5560606,
+        "validate": 69.9940779
+      },
+      "resources": {
+        "coordinator_peak_commit_bytes": 203116544,
+        "largest_individual_worker_peak_commit_bytes": 1061302272,
+        "actual_concurrency": 8,
+        "buckets": 114,
+        "scratch_high_water_bytes": 58279999029,
+        "configured_budget_gib": 64,
+        "admitted_envelope_gib": 36,
+        "note": "Distinct process peaks; not a measured simultaneous aggregate."
+      }
+    },
+    {
+      "round": "04-baseline",
+      "total_seconds": 6916.965941099974,
+      "convert_seconds": 6842.761100000003,
+      "independent_validation_seconds": 74.20452530001057,
+      "rad": {
+        "count": 319606846,
+        "leaves": 226743636,
+        "bytes": 7525636472,
+        "sha256": "debb480313f392627447a06eef878e3fc077f09b7e15d959d8e843420efa6895"
+      },
+      "converter_peak_commit_bytes": 81310785536
+    },
+    {
+      "round": "05-baseline",
+      "total_seconds": 6880.78581000003,
+      "convert_seconds": 6804.563358299958,
+      "independent_validation_seconds": 76.22189620003337,
+      "rad": {
+        "count": 319606846,
+        "leaves": 226743636,
+        "bytes": 7525636472,
+        "sha256": "571a6363c1091a08c6215deca301326a6c80a6d1f6990d81d95488647398bcff"
+      },
+      "converter_peak_commit_bytes": 81311059968
+    },
+    {
+      "round": "06-candidate",
+      "total_seconds": 844.7339798000176,
+      "convert_seconds": 772.5282307000016,
+      "independent_validation_seconds": 72.20536680001533,
+      "rad": {
+        "count": 319615122,
+        "leaves": 226743636,
+        "bytes": 7255181704,
+        "sha256": "f89ba087e28692b4fd82b3fcd6f6740810aceee22de7b1791223eb0c9e9e0acd"
+      },
+      "phase_seconds": {
+        "assemble": 0.0005532,
+        "coordinator_session": 772.3721483,
+        "encode": 118.1843006,
+        "hierarchy_wall": 433.92527,
+        "ingest": 54.1777439,
+        "partition": 54.3056392,
+        "profile": 30.2799662,
+        "validate": 68.6338364
+      },
+      "resources": {
+        "coordinator_peak_commit_bytes": 203145216,
+        "largest_individual_worker_peak_commit_bytes": 1061462016,
+        "actual_concurrency": 8,
+        "buckets": 114,
+        "scratch_high_water_bytes": 58279999029,
+        "configured_budget_gib": 64,
+        "admitted_envelope_gib": 36,
+        "note": "Distinct process peaks; not a measured simultaneous aggregate."
+      }
+    }
+  ],
+  "baseline_seconds": {
+    "median": 6889.777459799952,
+    "min": 6880.78581000003,
+    "max": 6916.965941099974
+  },
+  "candidate_seconds": {
+    "median": 844.7339798000176,
+    "min": 842.5122740999795,
+    "max": 852.6644106999738
+  },
+  "median_speedup": 8.156150485897394,
+  "time_reduction_percent": 87.73931400935923,
+  "acceptance": {
+    "faster_candidate_median": true,
+    "observed_ranges_do_not_overlap": true,
+    "all_independent_validations_passed": true,
+    "reviewed_payload_parity_passed": true
+  },
+  "measurement_scope": "Conversion process wall time plus the same independent complete validation. Candidate also validates internally before publication. Input staging and identity hashes are outside timing. Cache state uncontrolled; no statistical confidence claim. Co-tenant snapshots contain only campaign launcher/supervisor.",
+  "consumer_evidence": {
+    "matched_226m": "../real-226m-41a0f88/unity-review.json",
+    "matched_applicability": "Candidate whole-file hashes and baseline metadata/payload fingerprints bind every measured output to the reviewed 226M assets. Timing-only harness placeholders are superseded by these consumer receipts.",
+    "real_824m": "../real-824m-6a6d80d/unity-review.json",
+    "synthetic_1b": "../synthetic-1b-6a6d80d/unity-review.json"
+  },
+  "checks": {
+    "windows_rust_workspace_tests": 39,
+    "python_helper_tests_local": 9,
+    "python_helper_tests_station17": 9,
+    "cpu_release_build": "passed",
+    "wasm_release_build": "passed",
+    "linux_cross_target_check": "passed",
+    "hosted_ci": "configured, not pushed or run"
+  },
+  "limitations": [
+    "Linux runtime has not been qualified.",
+    "Synthetic billion is interrupted-and-resumed capacity evidence; no fresh end-to-end speed claim.",
+    "Real-scene one-billion input and physical-headset/compositor qualification remain outstanding.",
+    "Visual review covers recorded desktop views and consumer checkouts; fine-detail differences remain and complete page residency is not established.",
+    "Do not read native manifests while conversion is active on Windows; monitor the retry-protected supervisor status."
+  ],
+  "retention": "All inputs, final RAD files, checkpoints, interrupted attempts and receipts retained; no cleanup invoked."
+}

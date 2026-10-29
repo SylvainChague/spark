@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-29T22:32:07.536337+00:00",
+  "reviewed_fingerprint": "reviewed-baseline-fingerprint.json",
+  "measured_fingerprints": "station17-postrun.json",
+  "comparisons": {
+    "01-baseline": {
+      "metadata_except_comment_equal": true,
+      "encoded_payload_equal": true,
+      "reviewed_baseline_sha256": "ad6119ff913f7aa3dd06d4d3868f2f2378e4cd6ead86f40a2e342547b6279451",
+      "measured_sha256": "1984e091fee3a624b2645af90854f44fd9b72942d77160e88125b29e0da21a2a"
+    },
+    "04-baseline": {
+      "metadata_except_comment_equal": true,
+      "encoded_payload_equal": true,
+      "reviewed_baseline_sha256": "ad6119ff913f7aa3dd06d4d3868f2f2378e4cd6ead86f40a2e342547b6279451",
+      "measured_sha256": "debb480313f392627447a06eef878e3fc077f09b7e15d959d8e843420efa6895"
+    },
+    "05-baseline": {
+      "metadata_except_comment_equal": true,
+      "encoded_payload_equal": true,
+      "reviewed_baseline_sha256": "ad6119ff913f7aa3dd06d4d3868f2f2378e4cd6ead86f40a2e342547b6279451",
+      "measured_sha256": "571a6363c1091a08c6215deca301326a6c80a6d1f6990d81d95488647398bcff"
+    }
+  },
+  "candidate_sha256_all_three_runs": "f89ba087e28692b4fd82b3fcd6f6740810aceee22de7b1791223eb0c9e9e0acd",
+  "candidate_identical_to_reviewed_output": true,
+  "all_passed": true,
+  "excluded_metadata_fields": [
+    "comment"
+  ],
+  "scope": "Complete encoded-payload fingerprints and normalized metadata comparison, plus independent full native validation of every measured output."
+}

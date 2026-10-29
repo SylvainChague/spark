@@ -163,6 +163,23 @@ checks. Follow the compact receipts under `artifacts/ooc-qualification/` for
 actual results and outstanding gates; source inspection and small tests are not
 large-model performance or visual-quality evidence.
 
+The 2026-10-29 Windows campaign on station 17 completed three matched runs per
+variant on the 226,745,462-input scene. Median conversion plus the same
+independent complete validation fell from 6,889.78 s to 844.73 s (8.16x), with
+nonoverlapping observed timing ranges. All candidate outputs were byte-identical
+to the reviewed Unity asset; stock payloads and metadata excluding their timing
+comment also matched the reviewed baseline. This is measured evidence for that
+scene, machine, eight-worker configuration and uncontrolled cache conditions.
+
+The largest real input (824,354,910 splats) produced 1,161,314,333 hierarchy nodes.
+The synthetic one-billion input produced 1,419,132,652 nodes after two diagnosed
+I/O interruptions and verified resumes. Both completed independent validation,
+full Unity import and representative desktop streaming/render checks. The latter
+is capacity evidence, with no fresh end-to-end timing claim. Linux runtime,
+real-scene billion-input quality and physical-headset qualification remain
+outstanding. See `artifacts/ooc-qualification/README.md` and
+`matched-226m-6a6d80d/qualification-summary.json` there for receipts and limits.
+
 Stock RAD comments include run timings and source provenance. To compare two
 completed outputs while excluding only that comment, run this outside the timed
 measurements:

@@ -1,0 +1,26 @@
+{
+  "scope": "Stock phase timings extracted from completed convert.stdout.log; chunk_duration is stock hierarchy chunk layout, not the entire encode phase.",
+  "phases": [
+    {
+      "round": "01-baseline",
+      "seconds": {
+        "chunk_duration": 135.8535833,
+        "lod_duration": 6216.7172262
+      }
+    },
+    {
+      "round": "04-baseline",
+      "seconds": {
+        "chunk_duration": 136.6908905,
+        "lod_duration": 6240.2962203
+      }
+    },
+    {
+      "round": "05-baseline",
+      "seconds": {
+        "chunk_duration": 132.4130357,
+        "lod_duration": 6208.572395
+      }
+    }
+  ]
+}

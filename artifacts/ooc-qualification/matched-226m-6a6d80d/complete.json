@@ -1,0 +1,504 @@
+{
+  "at": "2026-10-29T22:28:48.974184+00:00",
+  "measurements": [
+    {
+      "at": "2026-10-29T17:56:27.234766+00:00",
+      "variant": "baseline",
+      "input_sha256": "59b80086eece9d1360e6118f61ab7827072eb7fa500e73be86bba72d1daf4e01",
+      "seconds": 6889.777459799952,
+      "convert": {
+        "seconds": 6813.568701099954,
+        "peak_commit_bytes_sampled": 81311383552,
+        "peak_working_set_bytes_sampled": 75700740096,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 22492,
+          "write_operations": 12683,
+          "other_operations": 7848,
+          "read_bytes": 23581598421,
+          "write_bytes": 7526102559,
+          "other_bytes": 1686
+        }
+      },
+      "validate": {
+        "seconds": 76.20844399998896,
+        "peak_commit_bytes_sampled": 54894592,
+        "peak_working_set_bytes_sampled": 57839616,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 4879,
+          "write_operations": 2,
+          "other_operations": 25,
+          "read_bytes": 7525795751,
+          "write_bytes": 151,
+          "other_bytes": 732
+        }
+      },
+      "rad": {
+        "count": 319606846,
+        "leaves": 226743636,
+        "bytes": 7525636472,
+        "sha256": "1984e091fee3a624b2645af90854f44fd9b72942d77160e88125b29e0da21a2a"
+      },
+      "conditions_before": {
+        "at": "2026-10-29T16:01:37.032983+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4640768
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26292224
+          }
+        ]
+      },
+      "conditions_after": {
+        "at": "2026-10-29T17:56:27.234766+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26595328
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-10-29T18:10:30.457525+00:00",
+      "variant": "candidate",
+      "input_sha256": "59b80086eece9d1360e6118f61ab7827072eb7fa500e73be86bba72d1daf4e01",
+      "seconds": 842.5122740999795,
+      "convert": {
+        "seconds": 770.3103170999675,
+        "peak_commit_bytes_sampled": 203116544,
+        "peak_working_set_bytes_sampled": 206082048,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 583884,
+          "write_operations": 47864,
+          "other_operations": 21437141,
+          "read_bytes": 164132373914,
+          "write_bytes": 37763300803,
+          "other_bytes": 667864198
+        }
+      },
+      "validate": {
+        "seconds": 72.20163930003764,
+        "peak_commit_bytes_sampled": 54771712,
+        "peak_working_set_bytes_sampled": 57012224,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 4878,
+          "write_operations": 2,
+          "other_operations": 24,
+          "read_bytes": 7255181704,
+          "write_bytes": 151,
+          "other_bytes": 780
+        }
+      },
+      "rad": {
+        "count": 319615122,
+        "leaves": 226743636,
+        "bytes": 7255181704,
+        "sha256": "f89ba087e28692b4fd82b3fcd6f6740810aceee22de7b1791223eb0c9e9e0acd"
+      },
+      "conditions_before": {
+        "at": "2026-10-29T17:56:27.613400+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26599424
+          }
+        ]
+      },
+      "conditions_after": {
+        "at": "2026-10-29T18:10:30.457525+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26636288
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-10-29T18:24:43.800610+00:00",
+      "variant": "candidate",
+      "input_sha256": "59b80086eece9d1360e6118f61ab7827072eb7fa500e73be86bba72d1daf4e01",
+      "seconds": 852.6644106999738,
+      "convert": {
+        "seconds": 778.4571723000263,
+        "peak_commit_bytes_sampled": 203116544,
+        "peak_working_set_bytes_sampled": 206082048,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 583884,
+          "write_operations": 47864,
+          "other_operations": 21437181,
+          "read_bytes": 164132373918,
+          "write_bytes": 37763302972,
+          "other_bytes": 667866094
+        }
+      },
+      "validate": {
+        "seconds": 74.20677350001642,
+        "peak_commit_bytes_sampled": 54792192,
+        "peak_working_set_bytes_sampled": 57061376,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 4879,
+          "write_operations": 2,
+          "other_operations": 25,
+          "read_bytes": 7255383892,
+          "write_bytes": 151,
+          "other_bytes": 732
+        }
+      },
+      "rad": {
+        "count": 319615122,
+        "leaves": 226743636,
+        "bytes": 7255181704,
+        "sha256": "f89ba087e28692b4fd82b3fcd6f6740810aceee22de7b1791223eb0c9e9e0acd"
+      },
+      "conditions_before": {
+        "at": "2026-10-29T18:10:30.814447+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26644480
+          }
+        ]
+      },
+      "conditions_after": {
+        "at": "2026-10-29T18:24:43.800610+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26648576
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-10-29T20:20:01.593765+00:00",
+      "variant": "baseline",
+      "input_sha256": "59b80086eece9d1360e6118f61ab7827072eb7fa500e73be86bba72d1daf4e01",
+      "seconds": 6916.965941099974,
+      "convert": {
+        "seconds": 6842.761100000003,
+        "peak_commit_bytes_sampled": 81310785536,
+        "peak_working_set_bytes_sampled": 75692933120,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 22492,
+          "write_operations": 12683,
+          "other_operations": 7850,
+          "read_bytes": 23581618817,
+          "write_bytes": 7526102559,
+          "other_bytes": 1686
+        }
+      },
+      "validate": {
+        "seconds": 74.20452530001057,
+        "peak_commit_bytes_sampled": 54976512,
+        "peak_working_set_bytes_sampled": 57810944,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 4879,
+          "write_operations": 2,
+          "other_operations": 25,
+          "read_bytes": 7525854162,
+          "write_bytes": 151,
+          "other_bytes": 732
+        }
+      },
+      "rad": {
+        "count": 319606846,
+        "leaves": 226743636,
+        "bytes": 7525636472,
+        "sha256": "debb480313f392627447a06eef878e3fc077f09b7e15d959d8e843420efa6895"
+      },
+      "conditions_before": {
+        "at": "2026-10-29T18:24:44.194645+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26648576
+          }
+        ]
+      },
+      "conditions_after": {
+        "at": "2026-10-29T20:20:01.593765+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26664960
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-10-29T22:14:43.178061+00:00",
+      "variant": "baseline",
+      "input_sha256": "59b80086eece9d1360e6118f61ab7827072eb7fa500e73be86bba72d1daf4e01",
+      "seconds": 6880.78581000003,
+      "convert": {
+        "seconds": 6804.563358299958,
+        "peak_commit_bytes_sampled": 81311059968,
+        "peak_working_set_bytes_sampled": 75693293568,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 22492,
+          "write_operations": 12683,
+          "other_operations": 7853,
+          "read_bytes": 23581619335,
+          "write_bytes": 7526102558,
+          "other_bytes": 1686
+        }
+      },
+      "validate": {
+        "seconds": 76.22189620003337,
+        "peak_commit_bytes_sampled": 54898688,
+        "peak_working_set_bytes_sampled": 57835520,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 4879,
+          "write_operations": 2,
+          "other_operations": 25,
+          "read_bytes": 7525897211,
+          "write_bytes": 151,
+          "other_bytes": 732
+        }
+      },
+      "rad": {
+        "count": 319606846,
+        "leaves": 226743636,
+        "bytes": 7525636472,
+        "sha256": "571a6363c1091a08c6215deca301326a6c80a6d1f6990d81d95488647398bcff"
+      },
+      "conditions_before": {
+        "at": "2026-10-29T20:20:01.979125+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26669056
+          }
+        ]
+      },
+      "conditions_after": {
+        "at": "2026-10-29T22:14:43.178061+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26697728
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-10-29T22:28:48.627583+00:00",
+      "variant": "candidate",
+      "input_sha256": "59b80086eece9d1360e6118f61ab7827072eb7fa500e73be86bba72d1daf4e01",
+      "seconds": 844.7339798000176,
+      "convert": {
+        "seconds": 772.5282307000016,
+        "peak_commit_bytes_sampled": 203145216,
+        "peak_working_set_bytes_sampled": 206086144,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 583884,
+          "write_operations": 47864,
+          "other_operations": 21437031,
+          "read_bytes": 164132373912,
+          "write_bytes": 37763304141,
+          "other_bytes": 667859534
+        }
+      },
+      "validate": {
+        "seconds": 72.20536680001533,
+        "peak_commit_bytes_sampled": 54788096,
+        "peak_working_set_bytes_sampled": 56930304,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 4878,
+          "write_operations": 2,
+          "other_operations": 23,
+          "read_bytes": 7255181704,
+          "write_bytes": 151,
+          "other_bytes": 732
+        }
+      },
+      "rad": {
+        "count": 319615122,
+        "leaves": 226743636,
+        "bytes": 7255181704,
+        "sha256": "f89ba087e28692b4fd82b3fcd6f6740810aceee22de7b1791223eb0c9e9e0acd"
+      },
+      "conditions_before": {
+        "at": "2026-10-29T22:14:43.556685+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26701824
+          }
+        ]
+      },
+      "conditions_after": {
+        "at": "2026-10-29T22:28:48.627583+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 8428,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe",
+            "WorkingSetSize": 4739072
+          },
+          {
+            "ProcessId": 25332,
+            "Name": "python.exe",
+            "ExecutablePath": "C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe",
+            "WorkingSetSize": 26710016
+          }
+        ]
+      }
+    }
+  ],
+  "unity_import": "not yet run",
+  "visual_quality": "not yet reviewed",
+  "baseline_median": 6889.777459799952,
+  "candidate_median": 844.7339798000176,
+  "speedup": 8.156150485897394,
+  "variation_separated": true,
+  "rule": "Faster candidate median and nonoverlapping observed min/max intervals; not a statistical confidence claim"
+}

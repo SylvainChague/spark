@@ -1,0 +1,54 @@
+{
+  "at": "2026-10-29T22:30:29.068619+00:00",
+  "host": "DESKTOP-MU0V3TE",
+  "after_all_timed_runs": true,
+  "files": {
+    "01-baseline": {
+      "path": "E:\\SparkOocQualification\\20261029-6a6d80d\\matched-226m\\01-baseline\\input-lod.rad",
+      "bytes": 7525636472,
+      "nodes": 319606846,
+      "chunks": 4877,
+      "sha256": "1984e091fee3a624b2645af90854f44fd9b72942d77160e88125b29e0da21a2a",
+      "payload_bytes": 7525323608,
+      "payload_sha256": "f901b8154c47e6061b61029d8ddca7e1c4f5d851279f877f2df6d08c17a70fbe",
+      "metadata_without_comment_sha256": "d591e1c0e1404c5c9fc8379f2d8e879f5010ab660a905f16f43b402ea55c8947"
+    },
+    "04-baseline": {
+      "path": "E:\\SparkOocQualification\\20261029-6a6d80d\\matched-226m\\04-baseline\\input-lod.rad",
+      "bytes": 7525636472,
+      "nodes": 319606846,
+      "chunks": 4877,
+      "sha256": "debb480313f392627447a06eef878e3fc077f09b7e15d959d8e843420efa6895",
+      "payload_bytes": 7525323608,
+      "payload_sha256": "f901b8154c47e6061b61029d8ddca7e1c4f5d851279f877f2df6d08c17a70fbe",
+      "metadata_without_comment_sha256": "d591e1c0e1404c5c9fc8379f2d8e879f5010ab660a905f16f43b402ea55c8947"
+    },
+    "05-baseline": {
+      "path": "E:\\SparkOocQualification\\20261029-6a6d80d\\matched-226m\\05-baseline\\input-lod.rad",
+      "bytes": 7525636472,
+      "nodes": 319606846,
+      "chunks": 4877,
+      "sha256": "571a6363c1091a08c6215deca301326a6c80a6d1f6990d81d95488647398bcff",
+      "payload_bytes": 7525323608,
+      "payload_sha256": "f901b8154c47e6061b61029d8ddca7e1c4f5d851279f877f2df6d08c17a70fbe",
+      "metadata_without_comment_sha256": "d591e1c0e1404c5c9fc8379f2d8e879f5010ab660a905f16f43b402ea55c8947"
+    }
+  },
+  "executables": {
+    "stock": {
+      "path": "C:\\Tools\\build-lod.exe",
+      "sha256": "8295710a3bdd333de332650c91e56eb60050e09b9640882a8fd08cd07ae37ff5",
+      "unchanged": true
+    },
+    "candidate": {
+      "path": "E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe",
+      "sha256": "892145c51e656b672749e8b342c4881451a7e4cfec6856bb6bcca92f460baa35",
+      "unchanged": true
+    }
+  },
+  "helper_tests": {
+    "count": 9,
+    "returncode": 0
+  },
+  "seconds": 26.06998819997534
+}

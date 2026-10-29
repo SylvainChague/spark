@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-29T22:30:12.770910+00:00",
+  "host": "ARTANIM-PC3",
+  "after_all_timed_runs": true,
+  "file": {
+    "path": "E:\\UnityProjects\\gsplat-unity-playground-2\\Assets\\3dgs-Assets\\MRSC-R2C5-R5C8-opacity-5m-SH1-lod.rad",
+    "bytes": 7525636472,
+    "nodes": 319606846,
+    "chunks": 4877,
+    "sha256": "ad6119ff913f7aa3dd06d4d3868f2f2378e4cd6ead86f40a2e342547b6279451",
+    "payload_bytes": 7525323608,
+    "payload_sha256": "f901b8154c47e6061b61029d8ddca7e1c4f5d851279f877f2df6d08c17a70fbe",
+    "metadata_without_comment_sha256": "d591e1c0e1404c5c9fc8379f2d8e879f5010ab660a905f16f43b402ea55c8947"
+  },
+  "scope": "Exact stock RAD previously imported and reviewed in Unity"
+}
