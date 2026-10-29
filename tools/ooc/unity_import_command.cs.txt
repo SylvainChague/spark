@@ -3,6 +3,8 @@
 // Unity metadata with normal file tools. This command always releases that
 // refresh pause and writes a durable receipt, including if its caller times out.
 // It does not change importer/renderer code or the active scene.
+// MCP can refresh/import before Execute begins. Do not force a second import;
+// seconds measures this command only, not a preceding automatic import.
 using System;
 using System.IO;
 using UnityEditor;
@@ -20,6 +22,7 @@ internal class CommandScript : IRunCommand
         public string graphics;
         public string coordinates;
         public string error;
+        public string timingScope;
         public double seconds;
         public int nodes;
         public int chunks;
@@ -32,7 +35,8 @@ internal class CommandScript : IRunCommand
         const string receiptPath = "@RECEIPT_PATH@";
         const int expectedNodes = @EXPECTED_NODES@;
         var receipt = new Receipt { at = DateTime.UtcNow.ToString("o"), phase = "importing", asset = assetPath,
-            unity = Application.unityVersion, graphics = SystemInfo.graphicsDeviceType.ToString() };
+            unity = Application.unityVersion, graphics = SystemInfo.graphicsDeviceType.ToString(),
+            timingScope = "Command execution only; may exclude automatic import before MCP execution." };
         double started = EditorApplication.timeSinceStartup;
         bool ownsReceipt = false;
         try
@@ -43,7 +47,7 @@ internal class CommandScript : IRunCommand
                 throw new InvalidOperationException("Staged asset/metadata missing or a receipt already exists.");
             File.WriteAllText(receiptPath, JsonUtility.ToJson(receipt, true));
             ownsReceipt = true;
-            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceSynchronousImport);
             var asset = AssetDatabase.LoadMainAssetAtPath(assetPath);
             if (asset == null) throw new InvalidOperationException("Import did not produce an asset.");
             var type = asset.GetType();
