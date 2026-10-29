@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-29T14:35:10.256179+00:00",
+  "candidate_commit": "6a6d80d65f632c094fa8a889a588b06896d78539",
+  "candidate_sha256": "892145c51e656b672749e8b342c4881451a7e4cfec6856bb6bcca92f460baa35",
+  "failure_component": "Python qualification supervisor status publication",
+  "error": "PermissionError: [WinError 5] Access is denied replacing status.json.new with status.json",
+  "diagnosis": "A Windows reader without FILE_SHARE_DELETE can prevent atomic replacement. The live PowerShell Get-Content monitor used that sharing mode. The supervisor propagated this status-write failure and terminated its child converter. There was no reported native hierarchy, allocation-limit or disk-capacity failure.",
+  "committed_subtrees": 336,
+  "total_buckets": 500,
+  "retained_splats": 1000000000,
+  "last_sample_elapsed_seconds": 1742.0255970999715,
+  "coordinator_peak_commit_bytes_sampled": 203165696,
+  "remedy": "Bound Windows sharing/access retry to five seconds in the supervisor; use FileShare.ReadWrite | FileShare.Delete in monitors; resume the same native candidate from verified checkpoints.",
+  "supervisor_fix_commit": "2d43472",
+  "helper_tests": "Four passed locally and on station 17, including a real Windows file-sharing conflict, persistent-error bound and non-sharing failure propagation.",
+  "recovery_root": "E:/SparkOocQualification/20261029-6a6d80d/synthetic-recovery-01",
+  "classification": "Interrupted-and-resumed capacity evidence; never an uninterrupted end-to-end timing result",
+  "retention": "Original campaign error, supervisor logs, binaries, input, partitions and subtree checkpoints remain in place. Corrected helpers are in a separate tools-sharing-fix directory."
+}

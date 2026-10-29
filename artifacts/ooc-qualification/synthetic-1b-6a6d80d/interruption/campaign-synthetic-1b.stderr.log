@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "E:\SparkOocQualification\20261029-6a6d80d\qualify.py", line 179, in <module>
+    main()
+  File "E:\SparkOocQualification\20261029-6a6d80d\qualify.py", line 158, in main
+    conversion = run(command, folder, args.work / "status.json", "convert")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\SparkOocQualification\20261029-6a6d80d\qualify.py", line 77, in run
+    save(status, {"at": now(), "supervisor_pid": os.getpid(), "phase": phase, "process_pid": process.pid,
+  File "E:\SparkOocQualification\20261029-6a6d80d\qualify.py", line 31, in save
+    os.replace(temporary, path)
+PermissionError: [WinError 5] Access is denied: 'E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b\\status.json.new' -> 'E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b\\status.json'
+Traceback (most recent call last):
+  File "E:\SparkOocQualification\20261029-6a6d80d\qualify.py", line 179, in <module>
+    main()
+  File "E:\SparkOocQualification\20261029-6a6d80d\qualify.py", line 158, in main
+    conversion = run(command, folder, args.work / "status.json", "convert")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\SparkOocQualification\20261029-6a6d80d\qualify.py", line 77, in run
+    save(status, {"at": now(), "supervisor_pid": os.getpid(), "phase": phase, "process_pid": process.pid,
+  File "E:\SparkOocQualification\20261029-6a6d80d\qualify.py", line 31, in save
+    os.replace(temporary, path)
+PermissionError: [WinError 5] Access is denied: 'E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b\\status.json.new' -> 'E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b\\status.json'

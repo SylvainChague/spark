@@ -50,6 +50,19 @@ scope, camera settings and scene restoration. The distant view continued
 refining between samples, so it does not establish fully settled residency.
 The consumer source/configuration fingerprint remained unchanged.
 
+The synthetic run was interrupted after 336/500 subtrees by the Python
+supervisor's status-file replacement failing with Windows error 5. The live
+PowerShell reader could block replacement because it did not share deletion.
+The supervisor stopped its child; this was not a reported native hierarchy or
+memory failure. The originals remain intact. `2d43472` adds a bounded retry and
+four focused tests, including a real Windows sharing conflict; all four passed
+locally and on station 17. Monitoring now uses `FileShare.Delete`. The same
+candidate is resuming through `tools/ooc/resume_capacity.py`; its output is
+classified as interrupted-and-resumed capacity evidence, never a fresh timing
+measurement. `synthetic-1b-6a6d80d/interruption/` records the diagnosis. The
+original finite campaign stopped at that failure; the local coordinator runs
+the remaining recovery, consumer checks and fresh matched stage explicitly.
+
 The 226.7M harness measured 1,076.86 s including process overhead and independent
 validation. This is **not a matched speedup result**. Its coordinator peak commit
 was 203,177,984 bytes; maximum individual worker peak commit was 1,062,076,416
