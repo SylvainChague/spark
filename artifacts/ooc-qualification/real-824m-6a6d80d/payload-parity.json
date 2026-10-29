@@ -1,0 +1,17 @@
+{
+  "left_manifest": "E:\\SparkOocQualification\\20261029-f4c4b08\\real-824m\\01-candidate\\job\\manifest.json",
+  "right_manifest": "E:\\SparkOocQualification\\20261029-6a6d80d\\real-824m\\01-candidate\\job\\manifest.json",
+  "left_manifest_sha256": "1a880a4be91b4fbe16cbda911218f9d54f3dd919b27e9fb6d5b530c55d456716",
+  "right_manifest_sha256": "a57fe50930562ca37dfbf50b59de8ae88bd6295cc3b52d6510e08b27a5525b47",
+  "source_sha256": "4bb32c6e6e0e230efb7a8852da07dd042c7e26d7a09ed54080581ef69d8a9d37",
+  "left_producer": "52cb80828500d4c7dc3ce6b4e93b55c6672e4b1cb3b2c129e6549dd1fb908739",
+  "right_producer": "a436936ce3a2097b4f3a421a1b2247070e4e41d86fcbb184ba6f7e894791a0a8",
+  "identical_subtrees": 413,
+  "identical_committed_chunks": 2952,
+  "identical_canonical_records": true,
+  "identical_partitions": true,
+  "identical_global_profile": true,
+  "left_complete": false,
+  "right_complete": false,
+  "scope": "Committed payload parity only; independent full validation and consumer qualification remain separate"
+}

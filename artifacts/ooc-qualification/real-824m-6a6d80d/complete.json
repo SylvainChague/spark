@@ -1,0 +1,113 @@
+{
+  "at": "2026-10-29T13:57:40.882700+00:00",
+  "measurements": [
+    {
+      "at": "2026-10-29T13:57:40.505254+00:00",
+      "variant": "candidate",
+      "input_sha256": "4bb32c6e6e0e230efb7a8852da07dd042c7e26d7a09ed54080581ef69d8a9d37",
+      "seconds": 3096.7984418999986,
+      "convert": {
+        "seconds": 2914.3277907000156,
+        "peak_commit_bytes_sampled": 202768384,
+        "peak_working_set_bytes_sampled": 206077952,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 1547402,
+          "write_operations": 212168,
+          "other_operations": 274365920,
+          "read_bytes": 431967377183,
+          "write_bytes": 106445428603,
+          "other_bytes": 8552384568
+        }
+      },
+      "validate": {
+        "seconds": 182.47006000002148,
+        "peak_commit_bytes_sampled": 167723008,
+        "peak_working_set_bytes_sampled": 169631744,
+        "measurement_scope": "converter process; candidate workers measured in its manifest",
+        "io_counters": {
+          "read_operations": 17724,
+          "write_operations": 2,
+          "other_operations": 25,
+          "read_bytes": 20000969191,
+          "write_bytes": 153,
+          "other_bytes": 732
+        }
+      },
+      "rad": {
+        "count": 1161314333,
+        "leaves": 824347332,
+        "bytes": 20000966976,
+        "sha256": "59ebe6b1c7eacc4c0520c722da1d3f4ded7ef9477cd53a1d0a98bbdd48907b1a"
+      },
+      "conditions_before": {
+        "at": "2026-10-29T13:06:03.298626+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 18416,
+            "Name": "python.exe",
+            "CommandLine": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe -B E:\\SparkOocQualification\\20261029-6a6d80d\\campaign.py --config E:\\SparkOocQualification\\20261029-6a6d80d\\campaign.json",
+            "WorkingSetSize": 4644864
+          },
+          {
+            "ProcessId": 25936,
+            "Name": "python.exe",
+            "CommandLine": "\"C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe\" -B E:\\SparkOocQualification\\20261029-6a6d80d\\campaign.py --config E:\\SparkOocQualification\\20261029-6a6d80d\\campaign.json",
+            "WorkingSetSize": 22171648
+          },
+          {
+            "ProcessId": 28552,
+            "Name": "python.exe",
+            "CommandLine": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe -B E:\\SparkOocQualification\\20261029-6a6d80d\\qualify.py --source D:\\3DGS\\ChateaudOexVolDrone\\Datasets\\Chateau_dOex_v2_Tiles\\campaigns\\mrsc-all58-blend5m-sh0-20261029\\MRSC-all58-opacity-5m-SH0.ply --source-sha256 4bb32c6e6e0e230efb7a8852da07dd042c7e26d7a09ed54080581ef69d8a9d37 --candidate E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe --work E:\\SparkOocQualification\\20261029-6a6d80d\\real-824m --max-sh 0 --mode candidate",
+            "WorkingSetSize": 4644864
+          },
+          {
+            "ProcessId": 15256,
+            "Name": "python.exe",
+            "CommandLine": "\"C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe\" -B E:\\SparkOocQualification\\20261029-6a6d80d\\qualify.py --source D:\\3DGS\\ChateaudOexVolDrone\\Datasets\\Chateau_dOex_v2_Tiles\\campaigns\\mrsc-all58-blend5m-sh0-20261029\\MRSC-all58-opacity-5m-SH0.ply --source-sha256 4bb32c6e6e0e230efb7a8852da07dd042c7e26d7a09ed54080581ef69d8a9d37 --candidate E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe --work E:\\SparkOocQualification\\20261029-6a6d80d\\real-824m --max-sh 0 --mode candidate",
+            "WorkingSetSize": 26365952
+          }
+        ]
+      },
+      "conditions_after": {
+        "at": "2026-10-29T13:57:40.505254+00:00",
+        "machine": "DESKTOP-MU0V3TE",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu_count": 64,
+        "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+        "co_tenants": [
+          {
+            "ProcessId": 18416,
+            "Name": "python.exe",
+            "CommandLine": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe -B E:\\SparkOocQualification\\20261029-6a6d80d\\campaign.py --config E:\\SparkOocQualification\\20261029-6a6d80d\\campaign.json",
+            "WorkingSetSize": 4743168
+          },
+          {
+            "ProcessId": 25936,
+            "Name": "python.exe",
+            "CommandLine": "\"C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe\" -B E:\\SparkOocQualification\\20261029-6a6d80d\\campaign.py --config E:\\SparkOocQualification\\20261029-6a6d80d\\campaign.json",
+            "WorkingSetSize": 22282240
+          },
+          {
+            "ProcessId": 28552,
+            "Name": "python.exe",
+            "CommandLine": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe -B E:\\SparkOocQualification\\20261029-6a6d80d\\qualify.py --source D:\\3DGS\\ChateaudOexVolDrone\\Datasets\\Chateau_dOex_v2_Tiles\\campaigns\\mrsc-all58-blend5m-sh0-20261029\\MRSC-all58-opacity-5m-SH0.ply --source-sha256 4bb32c6e6e0e230efb7a8852da07dd042c7e26d7a09ed54080581ef69d8a9d37 --candidate E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe --work E:\\SparkOocQualification\\20261029-6a6d80d\\real-824m --max-sh 0 --mode candidate",
+            "WorkingSetSize": 4743168
+          },
+          {
+            "ProcessId": 15256,
+            "Name": "python.exe",
+            "CommandLine": "\"C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe\" -B E:\\SparkOocQualification\\20261029-6a6d80d\\qualify.py --source D:\\3DGS\\ChateaudOexVolDrone\\Datasets\\Chateau_dOex_v2_Tiles\\campaigns\\mrsc-all58-blend5m-sh0-20261029\\MRSC-all58-opacity-5m-SH0.ply --source-sha256 4bb32c6e6e0e230efb7a8852da07dd042c7e26d7a09ed54080581ef69d8a9d37 --candidate E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe --work E:\\SparkOocQualification\\20261029-6a6d80d\\real-824m --max-sh 0 --mode candidate",
+            "WorkingSetSize": 26603520
+          }
+        ]
+      }
+    }
+  ],
+  "unity_import": "not yet run",
+  "visual_quality": "not yet reviewed"
+}

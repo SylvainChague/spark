@@ -29,6 +29,19 @@ and consumer checks can finish before timed baseline/candidate work begins.
 | 2M pilot (`703f602`) | 2,000,000 / 2,000,000 | 2,837,818 | 8.35 s | Separate full Unity import passed |
 | 2M pilot (`6a6d80d`) | 2,000,000 / 2,000,000 | 2,837,818 | 8.06 s | Complete validation passed; RAD bytes identical to prior pilot |
 | 226.7M (`41a0f88`) | 226,745,462 / 226,743,636 | 319,615,122 | 999.42 s | 76.20 s |
+| 824.4M (`6a6d80d`) | 824,354,910 / 824,347,332 | 1,161,314,333 | 2,912.19 s | 182.47 s |
+
+The final 824M candidate produced 17,721 chunks in 20,000,966,976 bytes, SHA-256
+`59ebe6b1c7eacc4c0520c722da1d3f4ded7ef9477cd53a1d0a98bbdd48907b1a`.
+Its coordinator peak commit was 202,768,384 bytes and its largest individual
+worker peak was 1,083,289,600 bytes, with eight concurrent workers. Scratch
+high-water was 154,881,619,232 bytes. The independent validation overlapped part
+of the transfer to the Unity workstation; these are capacity measurements,
+not matched speedup measurements. The native conversion finished before that
+transfer. `real-824m-6a6d80d/` contains native, harness, transfer and payload-parity
+receipts. All 413 subtrees and the 2,952 chunks common to the stopped `f4c4b08`
+attempt matched exactly. That comparison was taken before the replacement run
+finished, as recorded in the parity receipt.
 
 The 226.7M harness measured 1,076.86 s including process overhead and independent
 validation. This is **not a matched speedup result**. Its coordinator peak commit
@@ -74,9 +87,11 @@ Linux benchmarks have not been qualified.
 
 ## Outstanding campaign gates
 
-At this receipt's latest update, the replacement 824M conversion was starting.
-Final 824M and synthetic-1B conversions, complete Unity imports and representative
-streaming/render checks, and all six matched timing runs remain separate gates.
+The replacement 824M conversion and independent validation have completed. Its
+full Unity import is running. The synthetic one-billion input has been generated
+and its conversion is running. Complete capacity-run Unity imports and
+representative streaming/render checks, and all six matched timing runs remain
+separate gates.
 Final receipts will supersede this status as those stages complete. A synthetic
 one-billion result is capacity evidence only; real-scene one-billion quality
 qualification remains outstanding even after it passes.

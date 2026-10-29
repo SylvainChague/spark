@@ -1,0 +1,11 @@
+{
+  "started": "2026-10-29T13:55:46.6296097Z",
+  "copy_finished": "2026-10-29T13:58:36.6891643Z",
+  "verified": "2026-10-29T13:59:03.3627502Z",
+  "seconds_copy_and_hash": 196.7287197,
+  "bytes": 20000966976,
+  "sha256": "59ebe6b1c7eacc4c0520c722da1d3f4ded7ef9477cd53a1d0a98bbdd48907b1a",
+  "source": "workstation17:E:/SparkOocQualification/20261029-6a6d80d/real-824m/01-candidate/input-lod.rad",
+  "destination": "Temp\\OocQualification\\spark-ooc-824m-6a6d80d.rad.transfer",
+  "note": "Transfer started after native publication; it overlapped independent capacity validation and the start of synthetic input construction. Matched timings remained gated."
+}
