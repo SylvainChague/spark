@@ -1,0 +1,144 @@
+# Native out-of-core RAD conversion
+
+`build-lod --out-of-core` is an opt-in CPU converter for standard binary
+little-endian Gaussian PLY files. It produces one embedded Spark RAD v1 file
+with SH0 or SH1. The legacy command line and conversion path remain the default.
+
+```powershell
+cargo build --locked --manifest-path rust/Cargo.toml -p build-lod --no-default-features --release
+rust/target/release/build-lod.exe --out-of-core input.ply --output=scene.rad --job-dir=scene-job --memory-gib=64 --workers=8 --bucket-splats=2000000 --max-sh=1
+rust/target/release/build-lod.exe --resume --job-dir=scene-job --workers=4 --memory-gib=32
+rust/target/release/build-lod.exe --validate-rad scene.rad
+rust/target/release/build-lod.exe --cleanup --job-dir=scene-job
+```
+
+Paths must have existing parent directories. A new job requires an empty or
+absent job directory and a nonexistent output. The output's adjacent
+`.spark-ooc.partial` name is reserved by the job. Unsupported input layouts,
+legacy transformation/export flags, duplicate options, and insufficient budgets
+fail with a nonzero exit code. SH2/SH3 inputs require explicit `--max-sh=0` or
+`--max-sh=1`; otherwise SH0/SH1 degree is preserved. Empty retained models fail
+explicitly. Input coordinates are preserved: choose the original source
+coordinate convention in Unity, e.g. RDF for the MRSC LichtFeld dataset.
+
+## Resource contract
+
+The coordinator has a 4 GiB allowance. Each admitted bucket worker has a 4 GiB
+limit. Concurrency is the minimum of the requested worker ceiling, available
+logical CPUs, and `floor((memoryGiB - 4) / 4)`. At least 8 GiB is required.
+The default 64 GiB / eight-worker settings admit at most 36 GiB of processes.
+The initial bucket cap accepts 1–2,000,000 input records. Tiny caps are useful for
+tests; normal conversions should start with 2,000,000.
+
+Windows Job Objects enforce committed process memory, with an aggregate job
+ceiling. Linux uses `RLIMIT_AS`, which measures address space, not resident RAM.
+Windows receipts distinguish peak commit from working set; Linux receipts label
+peak resident memory separately from the enforced address-space cap. A worker
+cannot load its bucket before its guard and start gate are established. Guard
+setup failure stops the job. Windows memory-limit notifications are attributed
+to the failing PID even when delivered to the inherited coordinator job.
+Unknown crashes stop without automatic retry. Linux currently stops on an
+allocation abort unless there is independent confirmed evidence of the limit;
+it does not mislabel a generic abort or SIGKILL as a confirmed resource event.
+
+Partitioning uses a 256³ Morton histogram and prefix sums. A shared bounded
+scatter buffer writes each bucket into one contiguous range in a single file.
+This keeps open handles and checkpoint metadata bounded even for randomly
+ordered input. Overfull spatial cells are refined; coincident positions split
+by stable input order. The top tree accepts at most 100,000 buckets. A confirmed
+worker memory event or excessive pruned fanout causes deterministic subdivision;
+failure at or below 32,768 input records stops with checkpoints retained.
+
+Disk use includes canonical records (48 bytes for SH0, 66 for SH1), retained
+partition files, retained subtree records, and the partial RAD. Subtree count is
+data dependent and can approach twice the retained leaf count. Refinement keeps
+older committed partitions for recovery. Free space is checked before stages;
+write errors propagate immediately. Use a fast local scratch volume and allow
+several times the canonical spool size. Disk space checks are estimates, not a
+reservation against writes by other programs.
+
+## Hierarchy and format
+
+The native path uses Spark's half-float `Gsplat` fields, Bhatt merge arithmetic,
+neighbor order and pruning policy, with `lod_base=1.75`. Local arithmetic caches
+are derived from stored values and refreshed after each merge. The original
+uncached builder remains the parity reference. Changing partitions changes
+coarse LoD merges; visual qualification is required before adopting output.
+
+Every subtree has a checksum, stable source IDs, and local breadth-first levels.
+The top tree carries bucket identity through sorting. Global addresses are
+derived from level metadata; there is no whole-model permutation. Bucket roots
+stay in the original opacity domain until all top merges finish. Compact LoD
+opacity and half-float rounding are applied exactly once to the logical stream.
+
+An asset-wide immutable profile is resolved using 65,536-bin, 64-bit histograms.
+Their percentile ranks and half-log-scale decoding match the existing resolver.
+The second stream pass uses the existing RAD property codecs, raw DEFLATE at
+level six, and 65,536-node chunks. At most eight encoding tasks/results occupy
+one submission window. A slow early chunk prevents submitting the next window.
+Only chunk descriptors and checksums accumulate globally. The writer reserves
+bounded JSON space, fills unused JSON bytes with whitespace, and uses normal
+zero alignment padding outside JSON. It emits no `.rad.meta` sidecar.
+
+Publication requires an independent complete scan. That scan checks all chunks,
+profiles, property order, codec lengths, numeric values, and graph connectivity.
+A node incoming-edge bitset is capped at 256 MiB by Unity's 2,147,483,647-node
+limit. Forward edges plus unique parents and complete coverage prove a single
+connected rooted graph. Every retained input leaf must survive exactly once.
+
+## Recovery and receipts
+
+The job holds an exclusive lock. `manifest.json` records source SHA-256, producer
+identity, immutable options, partitions, completed subtree checksums, profile,
+committed output chunks, timings and resource measurements. Resume requires the
+same producer build and source content; only workers and memory may change.
+Changing source, features, compiler identity, or algorithm source requires a new
+job. Completed worker receipts can be adopted after a coordinator interruption.
+Workers are tied to their coordinator's lifetime using a Windows kill-on-close
+job or a Linux parent-death signal. Bucket leases prevent an immediate resume
+from replacing a checkpoint while an old worker is still shutting down.
+Uncommitted trailing output is discarded to the last verified chunk boundary.
+
+Success retains the source, final RAD and checkpoints. Explicit cleanup requires
+a completed job and a fresh verification of the final RAD. It removes only
+listed scratch files inside the resolved job directory, rejects reparse/symlink
+paths, and preserves unknown files, `manifest.json`, `receipt.json`, ingestion
+and worker receipts. Partial jobs are never cleaned by this operation.
+
+## Validation and qualification
+
+```powershell
+cargo test --locked --manifest-path rust/Cargo.toml --workspace --no-default-features --features build-lod/ooc-test-hooks
+cargo check --locked --manifest-path rust/Cargo.toml -p build-lod --no-default-features --target x86_64-unknown-linux-gnu
+cargo build --locked --manifest-path rust/Cargo.toml -p spark-rs --target wasm32-unknown-unknown --release
+```
+
+`ooc-test-hooks` is an explicit test-only feature for process termination,
+disk-full injection and transaction-boundary interruptions. Do not enable it in
+the release candidate. Native Windows/Linux small tests and the WASM build are
+covered by `.github/workflows/ci-out-of-core.yml`. A Linux compile check alone
+does not establish Linux runtime qualification.
+
+`tools/ooc/qualify.py` runs a finite candidate pilot or three matched alternating
+baseline/candidate pairs with independent full validation in both measurements.
+It preserves the stock binary, hashes inputs and binaries, records cache policy,
+co-tenants, timings and resource samples, and never deletes generated evidence.
+Interrupted partial benchmark attempts must be retained and excluded from
+end-to-end timing comparisons; use the converter's resume command separately.
+`tools/ooc/make_input.py --synthetic --count=1000000000` generates separated
+copies of validated real PLY data with an exact declared count, truncating the
+last copy. It records the construction and hash; retained counts come from the
+converter. This is synthetic capacity evidence, not a real-scene billion-splat
+quality result. These qualification helpers use Python and NumPy; the native
+converter has no Python dependency.
+
+`tools/ooc/campaign.py --config=<file.json>` supervises the finite, sequential
+real-model, synthetic-billion and matched-performance conversion campaign.
+It never runs two conversion measurements together. A failed step stops the
+sequence and retains its evidence; no incomplete run is counted as a timing.
+
+Release qualification additionally needs complete Unity imports, frozen matched
+near/detail/overview/boundary views, and representative residency/streaming
+checks. Follow the compact receipts under `artifacts/ooc-qualification/` for
+actual results and outstanding gates; source inspection and small tests are not
+large-model performance or visual-quality evidence.
