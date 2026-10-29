@@ -40,6 +40,11 @@ views; `visual-metrics.json` and `captures/` retain the comparisons. No obvious
 new holes or seams were seen in those views. Fine-detail differences remain.
 The consumer checkout had preexisting uncommitted changes; this is evidence for
 that exact checkout, not an unchanged package release or physical headset.
+`consumer-source-snapshot.json` fingerprints 253 consumer source/configuration
+files for the remaining checks. It was collected after the preliminary captures;
+its latest file modification time predates those captures. It is not a
+retrospective proof of a pre-capture hash. The snapshot helper uses direct reads,
+avoiding Git LFS filters and large model files.
 
 The preliminary campaign was stopped after its first completed conversion so
 the final recovery/preflight fixes could be qualified. `campaign-bab4651.json`
