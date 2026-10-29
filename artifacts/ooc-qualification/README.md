@@ -56,8 +56,13 @@ PowerShell reader could block replacement because it did not share deletion.
 The supervisor stopped its child; this was not a reported native hierarchy or
 memory failure. The originals remain intact. `2d43472` adds a bounded retry and
 four focused tests, including a real Windows sharing conflict; all four passed
-locally and on station 17. Monitoring now uses `FileShare.Delete`. The same
-candidate is resuming through `tools/ooc/resume_capacity.py`; its output is
+locally and on station 17. A second interruption after all 500 subtrees and
+3,480 chunks exposed the same sharing conflict in native manifest publication.
+A local `MoveFileExW` reproduction confirmed that an open destination can block
+replacement even with `FileShare.Delete`. Live monitoring now reads only the
+supervisor's retry-protected status, leaving native checkpoints closed until
+process completion. The same candidate is resuming through
+`tools/ooc/resume_capacity.py`; its output is
 classified as interrupted-and-resumed capacity evidence, never a fresh timing
 measurement. `synthetic-1b-6a6d80d/interruption/` records the diagnosis. The
 original finite campaign stopped at that failure; the local coordinator runs

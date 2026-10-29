@@ -53,7 +53,7 @@ def main():
     validation = run([str(candidate), "--validate-rad", after["output"]],
                      recovery, recovery / "status.json", "validate")
     verified = json.loads((recovery / "validate.stdout.log").read_text())
-    result = {"at": now(), "complete": True, "classification": "Interrupted-and-resumed synthetic capacity run",
+    result = {"at": now(), "complete": True, "classification": "Interrupted-and-resumed capacity run",
               "reason": args.reason, "candidate_sha256": intent["candidate_sha256"],
               "source_sha256": intent["source_sha256"], "unchanged_committed_subtrees": len(before["subtrees"]),
               "unchanged_committed_chunks": len(before["chunks"]), "resume_convert": conversion,

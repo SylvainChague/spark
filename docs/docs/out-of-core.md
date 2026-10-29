@@ -132,12 +132,14 @@ checks that committed payloads remain unchanged, and independently validates the
 final RAD. It refuses matched timing runs. Its timings cover the resume process,
 not an uninterrupted conversion. Keep the original failure logs.
 
-On Windows, live monitors must open status and manifest files with
-`FileShare.ReadWrite | FileShare.Delete`, close the handle after reading, and
-then parse the snapshot. Ordinary `Get-Content` can briefly block atomic file
-replacement. The Python supervisor retries Windows sharing/access errors for
-at most five seconds and still reports persistent errors; other I/O failures
-are not retried.
+On Windows, monitor the Python supervisor's `status.json` while a job runs;
+read the native manifest only after the converter exits. A local reproduction
+confirmed that `MoveFileExW` replacement can fail while the destination is open
+even with `FileShare.Delete`. The native converter reports that I/O error and
+preserves committed checkpoints for resume. The Python supervisor retries
+sharing/access errors for at most five seconds, so its small status file is
+suitable for live polling. Close the status-file handle before parsing its
+snapshot. Persistent sharing failures and other I/O errors still stop the job.
 `tools/ooc/make_input.py --synthetic --count=1000000000` generates separated
 copies of validated real PLY data with an exact declared count, truncating the
 last copy. It records the construction and hash; retained counts come from the
