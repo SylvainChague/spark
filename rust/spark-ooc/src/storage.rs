@@ -138,11 +138,22 @@ pub fn atomic_json<T: Serialize>(path: &Path, value: &T) -> Result<()> {
         .create(true)
         .truncate(true)
         .open(&temporary)?;
-    serde_json::to_writer_pretty(&mut file, value)?;
-    file.write_all(b"\n")?;
+    write_buffered_json(&mut file, value)?;
     file.sync_all()?;
     drop(file);
     atomic_replace(&temporary, path)
+}
+
+fn write_buffered_json<T: Serialize>(output: &mut impl Write, value: &T) -> Result<()> {
+    // serde_json emits individual punctuation, indentation and value fragments.
+    // Sending each fragment to File produces hundreds of millions of syscalls
+    // on large jobs. Keep the buffer bounded and surface its flush error before
+    // the caller syncs the file and commits the checkpoint.
+    let mut buffered = BufWriter::with_capacity(IO_BUFFER, output);
+    serde_json::to_writer_pretty(&mut buffered, value)?;
+    buffered.write_all(b"\n")?;
+    buffered.flush()?;
+    Ok(())
 }
 
 pub fn commit_new(from: &Path, to: &Path) -> Result<()> {
@@ -266,5 +277,62 @@ impl RecordWriter {
         commit_new(&self.temporary, &destination)?;
         crate::faults::checkpoint("record-commit");
         Ok(artifact)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Default)]
+    struct CountingWriter {
+        bytes: Vec<u8>,
+        writes: usize,
+    }
+    impl Write for CountingWriter {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.writes += 1;
+            self.bytes.extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn checkpoint_json_is_byte_identical_without_fragment_writes() -> Result<()> {
+        let chunks: Vec<_> = (0..20_000_u64)
+            .map(|i| serde_json::json!({"offset": i * 2_000_000, "bytes": 2_000_000, "sha256": "a".repeat(64)}))
+            .collect();
+        let value = serde_json::json!({"complete": false, "chunks": chunks});
+        let mut expected = serde_json::to_vec_pretty(&value)?;
+        expected.push(b'\n');
+        let mut output = CountingWriter::default();
+        write_buffered_json(&mut output, &value)?;
+        assert_eq!(output.bytes, expected);
+        // A multi-megabyte realistic chunk table must use bulk writes, not one
+        // syscall for each tiny JSON fragment. Leave room for buffer changes.
+        assert!(output.writes < 100, "{} fragmented writes", output.writes);
+        Ok(())
+    }
+
+    #[test]
+    fn checkpoint_buffer_flush_failure_is_reported() {
+        struct FullDisk;
+        impl Write for FullDisk {
+            fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+                Err(std::io::Error::from(std::io::ErrorKind::StorageFull))
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let error =
+            write_buffered_json(&mut FullDisk, &serde_json::json!({"count": 1})).unwrap_err();
+        assert_eq!(
+            error.downcast_ref::<std::io::Error>().unwrap().kind(),
+            std::io::ErrorKind::StorageFull
+        );
     }
 }
