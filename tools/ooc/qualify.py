@@ -28,7 +28,17 @@ def save(path, value):
         json.dump(value, stream, indent=2)
         stream.flush()
         os.fsync(stream.fileno())
-    os.replace(temporary, path)
+    # Windows readers without FILE_SHARE_DELETE can briefly block replacement.
+    # Keep the flushed temporary file and retry only these sharing/access errors;
+    # permanent failures still stop the supervisor after a bounded interval.
+    for attempt in range(51):
+        try:
+            os.replace(temporary, path)
+            break
+        except PermissionError as error:
+            if getattr(error, "winerror", None) not in (5, 32) or attempt == 50:
+                raise
+            time.sleep(0.1)
 
 
 def sha256(path):

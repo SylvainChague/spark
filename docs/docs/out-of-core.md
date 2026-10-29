@@ -125,6 +125,19 @@ It preserves the stock binary, hashes inputs and binaries, records cache policy,
 co-tenants, timings and resource samples, and never deletes generated evidence.
 Interrupted partial benchmark attempts must be retained and excluded from
 end-to-end timing comparisons; use the converter's resume command separately.
+For a diagnosed interruption of a capacity-only run,
+`tools/ooc/resume_capacity.py --work=<existing-work> --candidate=<same-binary> --recovery=<new-directory> --reason=<diagnosis>`
+records the interrupted state, invokes native checkpoint verification/resume,
+checks that committed payloads remain unchanged, and independently validates the
+final RAD. It refuses matched timing runs. Its timings cover the resume process,
+not an uninterrupted conversion. Keep the original failure logs.
+
+On Windows, live monitors must open status and manifest files with
+`FileShare.ReadWrite | FileShare.Delete`, close the handle after reading, and
+then parse the snapshot. Ordinary `Get-Content` can briefly block atomic file
+replacement. The Python supervisor retries Windows sharing/access errors for
+at most five seconds and still reports persistent errors; other I/O failures
+are not retried.
 `tools/ooc/make_input.py --synthetic --count=1000000000` generates separated
 copies of validated real PLY data with an exact declared count, truncating the
 last copy. It records the construction and hash; retained counts come from the

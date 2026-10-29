@@ -18,6 +18,8 @@ jobs:
         run: cargo build --locked --manifest-path rust/Cargo.toml -p build-lod --no-default-features --release
       - name: Workspace and small native recovery tests
         run: cargo test --locked --manifest-path rust/Cargo.toml --workspace --no-default-features --features build-lod/ooc-test-hooks
+      - name: Qualification status publication tests
+        run: python -B -m unittest discover -s tools/ooc -p test_qualify.py -v
       - name: Existing WASM dependency path
         run: |
           rustup target add wasm32-unknown-unknown
