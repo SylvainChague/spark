@@ -22,7 +22,7 @@ Cache state is uncontrolled and recorded; there is no cache-flush claim.
 The matched stage waits for `matched-ready.json` so capacity-output transfers
 and consumer checks can finish before timed baseline/candidate work begins.
 
-## Completed preliminary evidence
+## Completed conversion evidence
 
 | Run | Input / retained leaves | Final nodes | Conversion incl. internal validation | Independent validation |
 | --- | ---: | ---: | ---: | ---: |
@@ -30,6 +30,7 @@ and consumer checks can finish before timed baseline/candidate work begins.
 | 2M pilot (`6a6d80d`) | 2,000,000 / 2,000,000 | 2,837,818 | 8.06 s | Complete validation passed; RAD bytes identical to prior pilot |
 | 226.7M (`41a0f88`) | 226,745,462 / 226,743,636 | 319,615,122 | 999.42 s | 76.20 s |
 | 824.4M (`6a6d80d`) | 824,354,910 / 824,347,332 | 1,161,314,333 | 2,912.19 s | 182.47 s |
+| Synthetic 1B (`6a6d80d`) | 1,000,000,000 / 1,000,000,000 | 1,419,132,652 | Interrupted and resumed; no uninterrupted timing | 318.85 s |
 
 The final 824M candidate produced 17,721 chunks in 20,000,966,976 bytes, SHA-256
 `59ebe6b1c7eacc4c0520c722da1d3f4ded7ef9477cd53a1d0a98bbdd48907b1a`.
@@ -67,6 +68,25 @@ classified as interrupted-and-resumed capacity evidence, never a fresh timing
 measurement. `synthetic-1b-6a6d80d/interruption/` records the diagnosis. The
 original finite campaign stopped at that failure; the local coordinator runs
 the remaining recovery, consumer checks and fresh matched stage explicitly.
+
+The synthetic conversion and independent full validation have now completed.
+Its 21,655 chunks occupy 31,698,977,712 bytes, SHA-256
+`003672c6ced657563c75b71922892590e22f25d8edb9b6740a70f1e942bdce48`.
+The final recovery verified all 500 prior subtrees and 3,480 prior chunks
+unchanged. Coordinator peak commit in the final process was 235,315,200 bytes;
+largest individual worker peak across the recorded buckets was 1,052,803,072
+bytes, with eight concurrent workers during hierarchy construction. Scratch
+high-water was 257,361,982,439 bytes. The input retained exactly one billion
+splats, constructed from 500 spatially separated copies of the validated 2M
+real-data prefix. This is synthetic capacity evidence.
+
+`synthetic-1b-6a6d80d/` retains the construction, failures, recovery and native
+receipts. Timings span multiple processes: ingestion and partition belong to
+the first attempt; `phase-checkpoints.json` retains completed phases before
+each resume. The final process reused all hierarchies and reports only the
+remaining encoding/validation work. Its 1,588.21 s harness duration is not a
+whole-conversion measurement. Incomplete phase wall times and downtime are
+not reconstructed into a claimed uninterrupted result.
 
 The 226.7M harness measured 1,076.86 s including process overhead and independent
 validation. This is **not a matched speedup result**. Its coordinator peak commit
@@ -114,9 +134,9 @@ Linux benchmarks have not been qualified.
 
 The replacement 824M conversion, independent validation, complete Unity import
 and representative render checks have completed. The synthetic one-billion
-input has been generated and its conversion is running. Its complete Unity
-import and representative streaming/render checks, and all six matched timing
-runs remain separate gates.
+conversion and independent validation have completed after two diagnosed I/O
+interruptions and verified resumes. Its complete Unity import and representative
+streaming/render checks, and all six matched timing runs remain separate gates.
 Final receipts will supersede this status as those stages complete. A synthetic
 one-billion result is capacity evidence only; real-scene one-billion quality
 qualification remains outstanding even after it passes.

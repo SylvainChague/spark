@@ -1,0 +1,67 @@
+{
+  "at": "2026-10-29T15:36:17.683117+00:00",
+  "complete": true,
+  "classification": "Interrupted-and-resumed capacity run",
+  "reason": "Native manifest publication returned WinError 5 during live manifest inspection. Windows MoveFileExW open-destination failure reproduced even with delete sharing. Native checkpoint polling has stopped; only retry-protected supervisor status will be monitored.",
+  "candidate_sha256": "892145c51e656b672749e8b342c4881451a7e4cfec6856bb6bcca92f460baa35",
+  "source_sha256": "29807a7824f0ff003c8c1b907717504b571825da53f7043b36735ee8220318a5",
+  "unchanged_committed_subtrees": 500,
+  "unchanged_committed_chunks": 3480,
+  "resume_convert": {
+    "seconds": 1588.2054989999742,
+    "peak_commit_bytes_sampled": 235315200,
+    "peak_working_set_bytes_sampled": 236064768,
+    "measurement_scope": "converter process; candidate workers measured in its manifest",
+    "io_counters": {
+      "read_operations": 454203,
+      "write_operations": 27848,
+      "other_operations": 285528778,
+      "read_bytes": 479137528408,
+      "write_bytes": 35530327262,
+      "other_bytes": 8900045156
+    }
+  },
+  "independent_validation": {
+    "seconds": 318.8510663000052,
+    "peak_commit_bytes_sampled": 206049280,
+    "peak_working_set_bytes_sampled": 207863808,
+    "measurement_scope": "converter process; candidate workers measured in its manifest",
+    "io_counters": {
+      "read_operations": 21658,
+      "write_operations": 2,
+      "other_operations": 27,
+      "read_bytes": 31699093537,
+      "write_bytes": 154,
+      "other_bytes": 732
+    }
+  },
+  "rad": {
+    "count": 1419132652,
+    "leaves": 1000000000,
+    "bytes": 31698977712,
+    "sha256": "003672c6ced657563c75b71922892590e22f25d8edb9b6740a70f1e942bdce48"
+  },
+  "timing_scope": "Resume process and independent validation only; excludes interrupted attempt and downtime",
+  "conditions_after": {
+    "at": "2026-10-29T15:36:17.683117+00:00",
+    "machine": "DESKTOP-MU0V3TE",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu_count": 64,
+    "cache_policy": "No cache flush; alternating paired order; OS cache state uncontrolled",
+    "co_tenants": [
+      {
+        "ProcessId": 13388,
+        "Name": "python.exe",
+        "CommandLine": "C:\\Users\\artadmin\\.lichtfeld\\plugins\\uzufly_tile_trainer\\.venv\\Scripts\\python.exe -B E:\\SparkOocQualification\\20261029-6a6d80d\\tools-sharing-fix\\resume_capacity_v2.py --work E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b --candidate E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe --recovery E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-recovery-02 --reason \"Native manifest publication returned WinError 5 during live manifest inspection. Windows MoveFileExW open-destination failure reproduced even with delete sharing. Native checkpoint polling has stopped; only retry-protected supervisor status will be monitored.\"",
+        "WorkingSetSize": 4743168
+      },
+      {
+        "ProcessId": 4308,
+        "Name": "python.exe",
+        "CommandLine": "\"C:\\Tools\\LichtFeld-Studio-windows-v0.5.4\\bin\\python.exe\" -B E:\\SparkOocQualification\\20261029-6a6d80d\\tools-sharing-fix\\resume_capacity_v2.py --work E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-1b --candidate E:\\SparkOocQualification\\20261029-6a6d80d\\build-lod-ooc-6a6d80d.exe --recovery E:\\SparkOocQualification\\20261029-6a6d80d\\synthetic-recovery-02 --reason \"Native manifest publication returned WinError 5 during live manifest inspection. Windows MoveFileExW open-destination failure reproduced even with delete sharing. Native checkpoint polling has stopped; only retry-protected supervisor status will be monitored.\"",
+        "WorkingSetSize": 46764032
+      }
+    ]
+  },
+  "unity_import_and_render": "pending separate verification"
+}
