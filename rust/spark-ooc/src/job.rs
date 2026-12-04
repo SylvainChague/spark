@@ -31,6 +31,7 @@ const BUILD: &str = env!("SPARK_OOC_BUILD_ID");
 const SCHEMA: u32 = 2;
 const MIN_SPLIT: u64 = 32768;
 const CHUNK_CHECKPOINT_INTERVAL: usize = 64;
+const MAX_ENCODE_WINDOW: usize = 32;
 
 #[derive(Serialize, Deserialize)]
 struct Manifest {
@@ -1333,7 +1334,7 @@ fn encode(
         let root = job.root.clone();
         // A fixed submission window bounds both work and out-of-order results.
         // A slow first chunk cannot permit submission beyond this window.
-        let window = concurrency.clamp(1, 8);
+        let window = concurrency.clamp(1, MAX_ENCODE_WINDOW);
         let mut pending = Vec::with_capacity(window);
         assembly.visit(&root, layouts, start, |base, records| {
             pending.push((base, records));
@@ -1408,7 +1409,10 @@ fn ordered_window<T: Send, R: Send>(
     work: Vec<T>,
     encode: impl Fn(T) -> Result<R> + Sync,
 ) -> Result<Vec<R>> {
-    ensure!(work.len() <= 8, "encoding submission window exceeded");
+    ensure!(
+        work.len() <= MAX_ENCODE_WINDOW,
+        "encoding submission window exceeded"
+    );
     std::thread::scope(|scope| {
         let encode = &encode;
         let handles: Vec<_> = work
@@ -1477,17 +1481,17 @@ mod tests {
     fn slow_first_chunk_cannot_expand_reorder_window() {
         use std::sync::atomic::{AtomicUsize, Ordering};
         let completed = AtomicUsize::new(0);
-        let result = ordered_window((0..8).collect(), |index| {
+        let result = ordered_window((0..MAX_ENCODE_WINDOW).collect(), |index| {
             if index == 0 {
                 std::thread::sleep(Duration::from_millis(100));
-                assert!(completed.load(Ordering::SeqCst) <= 7);
+                assert!(completed.load(Ordering::SeqCst) <= MAX_ENCODE_WINDOW - 1);
             }
             completed.fetch_add(1, Ordering::SeqCst);
             Ok(index)
         })
         .unwrap();
-        assert_eq!(result, (0..8).collect::<Vec<_>>());
-        assert!(ordered_window((0..9).collect(), Ok).is_err());
+        assert_eq!(result, (0..MAX_ENCODE_WINDOW).collect::<Vec<_>>());
+        assert!(ordered_window((0..MAX_ENCODE_WINDOW + 1).collect(), Ok).is_err());
     }
     #[test]
     fn concurrency_accounts_for_coordinator_and_worker_limits() {

@@ -81,7 +81,7 @@ An asset-wide immutable profile is resolved using 65,536-bin, 64-bit histograms.
 Their percentile ranks and half-log-scale decoding match the existing resolver.
 The second stream pass reads the global top tree followed by one sequential pass
 per bucket body, using the existing RAD property codecs, raw DEFLATE at level
-six, and 65,536-node chunks. At most eight encoding tasks/results occupy one
+six, and 65,536-node chunks. At most 32 encoding tasks/results occupy one
 submission window. A slow early chunk prevents submitting the next window.
 During encoding, committed chunk receipts are appended to a bounded `chunks.jsonl`
 journal and synced every 64 chunks (avoiding quadratic `manifest.json` rewrites
