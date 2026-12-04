@@ -1,12 +1,14 @@
 use crate::{
-    assembly::{Assembly, ChunkGetter},
+    assembly::{
+        Assembly, ChunkGetter, TopPlan, MAX_PORTALS_PER_BUCKET, TOP_PORTAL_TARGET,
+    },
     input::{self, SourceInfo},
     partition::{self, Bucket},
     rad_stream::{ChunkReceipt, RadStreamWriter, CHUNK_SIZE},
-    records::Record,
+    records::{Record, IO_BUFFER},
     resources::{self, Guard, Measurement},
     storage::{self, Artifact},
-    subtree::{self, Subtree},
+    subtree::{self, BucketLayout, Subtree},
     validate::{self, Validation},
 };
 use anyhow::{bail, ensure, Context, Result};
@@ -19,15 +21,16 @@ use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
     ffi::OsString,
     fs::{self, File, OpenOptions},
-    io::{Read, Write},
+    io::{BufRead, BufReader, BufWriter, Read, Write},
     path::{Path, PathBuf},
     process::{Child, ChildStdin, Command, Stdio},
     time::{Duration, Instant},
 };
 
 const BUILD: &str = env!("SPARK_OOC_BUILD_ID");
-const SCHEMA: u32 = 1;
+const SCHEMA: u32 = 2;
 const MIN_SPLIT: u64 = 32768;
+const CHUNK_CHECKPOINT_INTERVAL: usize = 64;
 
 #[derive(Serialize, Deserialize)]
 struct Manifest {
@@ -41,7 +44,9 @@ struct Manifest {
     buckets: Vec<Bucket>,
     next_bucket: u64,
     artifacts: Vec<Artifact>,
+    portal_caps: BTreeMap<u64, usize>,
     subtrees: BTreeMap<u64, Subtree>,
+    layouts: BTreeMap<u64, BucketLayout>,
     scratch: BTreeSet<String>,
     profile: Option<ResolvedRadProfile>,
     chunks: Vec<ChunkReceipt>,
@@ -55,15 +60,23 @@ struct Manifest {
     scratch_high_water_bytes: u64,
 }
 #[derive(Clone, Serialize, Deserialize)]
+enum WorkerTask {
+    Build { bucket: Bucket, max_roots: usize },
+    Layout { subtree: Subtree, phase: usize },
+}
+#[derive(Clone, Serialize, Deserialize)]
 struct Request {
     producer: String,
     sh: usize,
-    bucket: Bucket,
+    lease: String,
+    receipt: String,
+    task: WorkerTask,
 }
 #[derive(Serialize, Deserialize)]
 struct WorkerReceipt {
     producer: String,
     subtree: Option<Subtree>,
+    layout: Option<BucketLayout>,
     error: Option<String>,
     subdivide: bool,
     seconds: f64,
@@ -82,7 +95,7 @@ struct Job {
     _lock: File,
 }
 impl Job {
-    fn save(&mut self) -> Result<()> {
+    fn measure_scratch(&mut self) -> Result<()> {
         let mut bytes = 0_u64;
         for relative in &self.manifest.scratch {
             let path = storage::owned(&self.root, relative)?;
@@ -99,6 +112,9 @@ impl Job {
                 .context("scratch size overflow")?;
         }
         self.manifest.scratch_high_water_bytes = self.manifest.scratch_high_water_bytes.max(bytes);
+        Ok(())
+    }
+    fn save(&mut self) -> Result<()> {
         storage::atomic_json(&self.root.join("manifest.json"), &self.manifest)
     }
     fn own_record(&mut self, relative: &str) {
@@ -150,6 +166,7 @@ impl Job {
             .timings_seconds
             .entry("partition".into())
             .or_default() += started.elapsed().as_secs_f64();
+        self.measure_scratch()?;
         self.save()
     }
 }
@@ -189,9 +206,7 @@ fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T> {
         path.metadata()?.len() <= 128 * 1024 * 1024,
         "checkpoint metadata exceeds 128 MiB guard"
     );
-    Ok(serde_json::from_reader(std::io::BufReader::new(
-        File::open(path)?,
-    ))?)
+    Ok(serde_json::from_reader(BufReader::new(File::open(path)?))?)
 }
 
 /// Return None for legacy invocations; their parser and behavior are unchanged.
@@ -371,7 +386,9 @@ fn run(args: Vec<OsString>) -> Result<()> {
                 buckets: Vec::new(),
                 next_bucket: 1,
                 artifacts: Vec::new(),
+                portal_caps: BTreeMap::new(),
                 subtrees: BTreeMap::new(),
+                layouts: BTreeMap::new(),
                 scratch: BTreeSet::new(),
                 profile: None,
                 chunks: Vec::new(),
@@ -429,6 +446,7 @@ fn run(args: Vec<OsString>) -> Result<()> {
         .entry("coordinator_session".into())
         .or_default() += started.elapsed().as_secs_f64();
     job.manifest.coordinator_memory = Some(resources::self_measurement()?);
+    job.measure_scratch()?;
     job.save()?;
     storage::atomic_json(&job.root.join("receipt.json"), &job.manifest)?;
     drop(guard);
@@ -485,6 +503,7 @@ fn convert(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()> {
         job.manifest.buckets = vec![Bucket::from_artifact(0, &receipt.artifact)];
         job.manifest.canonical = Some(receipt.artifact.clone());
         job.manifest.artifacts.push(receipt.artifact);
+        job.measure_scratch()?;
         crate::faults::checkpoint("ingest-receipt");
         job.save()?;
     } else {
@@ -512,21 +531,46 @@ fn convert(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()> {
         job.split(index, job.manifest.bucket_splats)?;
     }
     build_buckets(job, concurrency, guard)?;
-    let subtrees: Vec<_> = job
+
+    let started = Instant::now();
+    let plan = {
+        let sources: Vec<(&Artifact, u64, u64)> = job
+            .manifest
+            .buckets
+            .iter()
+            .map(|b| {
+                if let Some(layout) = job.manifest.layouts.get(&b.id) {
+                    (&layout.artifact, layout.portal_count, layout.body_count)
+                } else {
+                    let subtree = &job.manifest.subtrees[&b.id];
+                    (&subtree.artifact, subtree.portal_count, subtree.body_count)
+                }
+            })
+            .collect();
+        TopPlan::build(&job.root, &sources, sh)?
+    };
+    job.manifest
+        .timings_seconds
+        .insert("assemble_top".into(), started.elapsed().as_secs_f64());
+
+    layout_buckets(job, &plan, concurrency, guard)?;
+
+    let layouts: Vec<_> = job
         .manifest
         .buckets
         .iter()
-        .map(|b| job.manifest.subtrees[&b.id].clone())
+        .map(|b| job.manifest.layouts[&b.id].clone())
         .collect();
     let started = Instant::now();
-    let assembly = Assembly::new(&subtrees, sh)?;
+    let assembly = Assembly::finalize(plan, &job.root, &layouts)?;
     job.manifest
         .timings_seconds
-        .insert("assemble".into(), started.elapsed().as_secs_f64());
+        .insert("assemble_finalize".into(), started.elapsed().as_secs_f64());
+
     if job.manifest.profile.is_none() {
         eprintln!("Resolving global profile over {} nodes", assembly.count);
         let started = Instant::now();
-        job.manifest.profile = Some(assembly.profile(&job.root, &subtrees)?);
+        job.manifest.profile = Some(assembly.profile(&job.root, &layouts)?);
         job.manifest
             .timings_seconds
             .insert("profile".into(), started.elapsed().as_secs_f64());
@@ -534,7 +578,7 @@ fn convert(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()> {
     }
     if job.manifest.validation.is_none() {
         let started = Instant::now();
-        encode(job, &assembly, &subtrees, concurrency)?;
+        encode(job, &assembly, &layouts, concurrency)?;
         job.manifest
             .timings_seconds
             .insert("encode".into(), started.elapsed().as_secs_f64());
@@ -550,6 +594,7 @@ fn convert(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()> {
         job.manifest
             .timings_seconds
             .insert("validate".into(), started.elapsed().as_secs_f64());
+        job.measure_scratch()?;
         job.save()?;
     }
     if job.manifest.output.exists() {
@@ -592,16 +637,103 @@ impl Drop for Running {
         }
     }
 }
-fn request_name(id: u64) -> String {
+fn build_request_name(id: u64) -> String {
     format!("workers/{id:08}.request.json")
 }
-fn receipt_name(id: u64) -> String {
+fn build_receipt_name(id: u64) -> String {
     format!("workers/{id:08}.receipt.json")
 }
+fn layout_request_name(id: u64) -> String {
+    format!("layouts/{id:08}.request.json")
+}
+fn layout_receipt_name(id: u64) -> String {
+    format!("layouts/{id:08}.receipt.json")
+}
+
+fn acquire_lease(root: &Path, lease_name: &str, label: &str) -> Result<File> {
+    let lease_path = storage::owned(root, lease_name)?;
+    fs::create_dir_all(lease_path.parent().unwrap())?;
+    let lease = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(lease_path)?;
+    // An old worker can briefly outlive a killed coordinator. Never discard
+    // its files while it still owns the bucket lease.
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        if lease.try_lock_exclusive().is_ok() {
+            return Ok(lease);
+        }
+        ensure!(
+            Instant::now() < deadline,
+            "previous worker for {label} is still shutting down"
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+fn spawn_worker(
+    root: &Path,
+    request_path: &Path,
+    log_path: &Path,
+    bucket: u64,
+    lease: File,
+) -> Result<Running> {
+    let stdout = File::create(log_path)?;
+    let stderr = stdout.try_clone()?;
+    let mut child = Command::new(std::env::current_exe()?)
+        .arg("--ooc-worker")
+        .arg(root)
+        .arg(request_path)
+        .arg(std::process::id().to_string())
+        .stdin(Stdio::piped())
+        .stdout(stdout)
+        .stderr(stderr)
+        .spawn()?;
+    let guard = match Guard::worker(&child) {
+        Ok(guard) => guard,
+        Err(error) => {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(error);
+        }
+    };
+    let mut stdin = child.stdin.take().context("worker start pipe missing")?;
+    stdin.write_all(b"G")?;
+    stdin.flush()?;
+    drop(lease);
+    Ok(Running {
+        child,
+        _stdin: stdin,
+        guard,
+        bucket,
+    })
+}
+
 fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()> {
+    let default_cap = (TOP_PORTAL_TARGET / job.manifest.buckets.len().max(1))
+        .clamp(1, MAX_PORTALS_PER_BUCKET);
+    for bucket in &job.manifest.buckets {
+        job.manifest
+            .portal_caps
+            .entry(bucket.id)
+            .or_insert(default_cap);
+    }
     let mut pending = VecDeque::new();
     for bucket in job.manifest.buckets.clone() {
-        let path = storage::owned(&job.root, &receipt_name(bucket.id))?;
+        // If Stage 3 already committed a phase-aligned layout for this bucket,
+        // its Stage 1 subtree file may already have been reclaimed; Stage 3
+        // verifies the committed layout artifact.
+        if job.manifest.layouts.contains_key(&bucket.id) {
+            ensure!(
+                job.manifest.subtrees.contains_key(&bucket.id),
+                "missing subtree record for laid-out bucket"
+            );
+            continue;
+        }
+        let path = storage::owned(&job.root, &build_receipt_name(bucket.id))?;
         if path.exists() {
             let receipt: WorkerReceipt = read_json(&path)?;
             ensure!(receipt.producer == BUILD, "worker producer mismatch");
@@ -620,6 +752,9 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
             "missing completed subtree receipt"
         );
         pending.push_back(bucket.id);
+    }
+    if pending.is_empty() {
+        return Ok(());
     }
     let remaining_records = job
         .manifest
@@ -649,8 +784,9 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
                 .find(|b| b.id == id)
                 .unwrap()
                 .clone();
-            let request = request_name(id);
-            let receipt = receipt_name(id);
+            let max_roots = job.manifest.portal_caps[&id];
+            let request = build_request_name(id);
+            let receipt = build_receipt_name(id);
             let lease_name = format!("workers/{id:08}.lease");
             job.manifest.scratch.insert(lease_name.clone());
             job.own_json(&request);
@@ -659,26 +795,7 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
             let log = format!("workers/{id:08}.log");
             job.manifest.scratch.insert(log.clone());
             job.save()?;
-            fs::create_dir_all(job.root.join("workers"))?;
-            let lease = OpenOptions::new()
-                .read(true)
-                .write(true)
-                .create(true)
-                .truncate(false)
-                .open(storage::owned(&job.root, &lease_name)?)?;
-            // An old worker can briefly outlive a killed coordinator. Never
-            // discard its files while it still owns the bucket lease.
-            let deadline = Instant::now() + Duration::from_secs(5);
-            loop {
-                if lease.try_lock_exclusive().is_ok() {
-                    break;
-                }
-                ensure!(
-                    Instant::now() < deadline,
-                    "previous worker for bucket {id} is still shutting down"
-                );
-                std::thread::sleep(Duration::from_millis(20));
-            }
+            let lease = acquire_lease(&job.root, &lease_name, &format!("bucket {id}"))?;
             let finished_receipt = storage::owned(&job.root, &receipt)?;
             if finished_receipt.exists() {
                 let previous: WorkerReceipt = read_json(&finished_receipt)?;
@@ -709,38 +826,14 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
                 &Request {
                     producer: BUILD.into(),
                     sh: job.manifest.source.output_sh,
-                    bucket,
+                    lease: lease_name,
+                    receipt,
+                    task: WorkerTask::Build { bucket, max_roots },
                 },
             )?;
-            let stdout = File::create(storage::owned(&job.root, &log)?)?;
-            let stderr = stdout.try_clone()?;
-            let mut child = Command::new(std::env::current_exe()?)
-                .arg("--ooc-worker")
-                .arg(&job.root)
-                .arg(&request_path)
-                .arg(std::process::id().to_string())
-                .stdin(Stdio::piped())
-                .stdout(stdout)
-                .stderr(stderr)
-                .spawn()?;
-            let guard = match Guard::worker(&child) {
-                Ok(guard) => guard,
-                Err(error) => {
-                    let _ = child.kill();
-                    let _ = child.wait();
-                    return Err(error);
-                }
-            };
-            let mut stdin = child.stdin.take().context("worker start pipe missing")?;
-            stdin.write_all(b"G")?;
-            stdin.flush()?;
-            drop(lease);
-            running.push(Running {
-                child,
-                _stdin: stdin,
-                guard,
-                bucket: id,
-            });
+            let log_path = storage::owned(&job.root, &log)?;
+            let spawned = spawn_worker(&job.root, &request_path, &log_path, id, lease)?;
+            running.push(spawned);
             job.manifest.actual_concurrency = job.manifest.actual_concurrency.max(running.len());
             eprintln!("Started bucket {id}; active workers {}", running.len());
         }
@@ -757,7 +850,7 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
             continue;
         };
         let active = running.swap_remove(index);
-        let path = storage::owned(&job.root, &receipt_name(active.bucket))?;
+        let path = storage::owned(&job.root, &build_receipt_name(active.bucket))?;
         let receipt: Option<WorkerReceipt> = if path.exists() {
             Some(read_json(&path)?)
         } else {
@@ -805,15 +898,26 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
                 count
             );
             let target = (count / 2).max(MIN_SPLIT);
+            let parent_cap = job
+                .manifest
+                .portal_caps
+                .get(&active.bucket)
+                .copied()
+                .unwrap_or(1);
             let previous: BTreeSet<_> = job.manifest.buckets.iter().map(|b| b.id).collect();
             job.split(index, target)?;
-            pending.extend(
-                job.manifest
-                    .buckets
-                    .iter()
-                    .filter(|b| !previous.contains(&b.id))
-                    .map(|b| b.id),
-            );
+            let new_ids: Vec<u64> = job
+                .manifest
+                .buckets
+                .iter()
+                .filter(|b| !previous.contains(&b.id))
+                .map(|b| b.id)
+                .collect();
+            let child_cap = (parent_cap / new_ids.len().max(1)).max(1);
+            for &child_id in &new_ids {
+                job.manifest.portal_caps.insert(child_id, child_cap);
+            }
+            pending.extend(new_ids);
         } else {
             bail!(
                 "bucket {} failed ({status}): {}; checkpoints retained, no unclassified retry",
@@ -827,6 +931,205 @@ fn build_buckets(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()>
     job.manifest
         .timings_seconds
         .insert("hierarchy_wall".into(), started.elapsed().as_secs_f64());
+    job.measure_scratch()?;
+    job.save()
+}
+
+fn reclaim_subtree_file(job: &Job, subtree: &Subtree, layout: &BucketLayout) -> Result<()> {
+    if layout.artifact.path != subtree.artifact.path {
+        let old = storage::owned(&job.root, &subtree.artifact.path)?;
+        if old.exists() {
+            fs::remove_file(old)?;
+        }
+    }
+    Ok(())
+}
+
+fn layout_buckets(
+    job: &mut Job,
+    plan: &TopPlan,
+    concurrency: usize,
+    guard: &Guard,
+) -> Result<()> {
+    let sh = job.manifest.source.output_sh;
+    let mut pending = VecDeque::new();
+    let mut max_pending_bytes = 0_u64;
+    let mut changed = false;
+
+    for (b, bucket) in job.manifest.buckets.clone().into_iter().enumerate() {
+        let subtree = job.manifest.subtrees[&bucket.id].clone();
+        let phase = if subtree.body_count == 0 {
+            0
+        } else {
+            (plan.body_bases[b] % CHUNK_SIZE) as usize
+        };
+        if let Some(existing) = job.manifest.layouts.get(&bucket.id).cloned() {
+            ensure!(
+                existing.bucket == bucket.id
+                    && existing.phase == phase
+                    && existing.source_sha256 == subtree.artifact.sha256
+                    && existing.portal_count == subtree.portal_count
+                    && existing.body_count == subtree.body_count,
+                "committed layout identity mismatch for bucket {}",
+                bucket.id
+            );
+            storage::verify(&job.root, &existing.artifact, sh)?;
+            reclaim_subtree_file(job, &subtree, &existing)?;
+            continue;
+        }
+        if subtree.body_count == 0 || phase == 0 {
+            storage::verify(&job.root, &subtree.artifact, sh)?;
+            let layout = BucketLayout {
+                bucket: bucket.id,
+                source_sha256: subtree.artifact.sha256.clone(),
+                phase: 0,
+                artifact: subtree.artifact.clone(),
+                portal_count: subtree.portal_count,
+                body_count: subtree.body_count,
+            };
+            job.manifest.layouts.insert(bucket.id, layout);
+            changed = true;
+            continue;
+        }
+        let receipt_path = storage::owned(&job.root, &layout_receipt_name(bucket.id))?;
+        if receipt_path.exists() {
+            let receipt: WorkerReceipt = read_json(&receipt_path)?;
+            ensure!(receipt.producer == BUILD, "layout worker producer mismatch");
+            if let Some(layout) = receipt.layout {
+                if layout.bucket == bucket.id
+                    && layout.phase == phase
+                    && layout.source_sha256 == subtree.artifact.sha256
+                {
+                    storage::verify(&job.root, &layout.artifact, sh)?;
+                    job.manifest.layouts.insert(bucket.id, layout.clone());
+                    job.save()?;
+                    reclaim_subtree_file(job, &subtree, &layout)?;
+                    changed = false;
+                    continue;
+                }
+            }
+        }
+        max_pending_bytes = max_pending_bytes.max(subtree.artifact.bytes);
+        pending.push_back((bucket.id, phase));
+    }
+    if changed {
+        job.save()?;
+    }
+    if pending.is_empty() {
+        return Ok(());
+    }
+    // Completed layout files immediately reclaim their superseded Stage 1
+    // subtree file, so concurrent extra disk space is bounded by `concurrency`.
+    let needed = max_pending_bytes
+        .checked_mul(pending.len().min(concurrency) as u64)
+        .context("layout space estimate overflow")?;
+    storage::require_space(&job.root, needed)?;
+
+    let mut running = Vec::<Running>::new();
+    let started = Instant::now();
+    while !pending.is_empty() || !running.is_empty() {
+        while running.len() < concurrency && !pending.is_empty() {
+            let (id, phase) = pending.pop_front().unwrap();
+            let subtree = job.manifest.subtrees[&id].clone();
+            let request = layout_request_name(id);
+            let receipt = layout_receipt_name(id);
+            let lease_name = format!("layouts/{id:08}.lease");
+            let record_name = format!("layouts/bucket-{id:08}.records");
+            let log = format!("layouts/{id:08}.log");
+            job.manifest.scratch.insert(lease_name.clone());
+            job.own_json(&request);
+            job.own_json(&receipt);
+            job.own_record(&record_name);
+            job.manifest.scratch.insert(log.clone());
+            job.save()?;
+            let lease = acquire_lease(&job.root, &lease_name, &format!("layout bucket {id}"))?;
+            let finished_receipt = storage::owned(&job.root, &receipt)?;
+            if finished_receipt.exists() {
+                let previous: WorkerReceipt = read_json(&finished_receipt)?;
+                if let Some(layout) = previous.layout {
+                    ensure!(
+                        previous.producer == BUILD
+                            && layout.phase == phase
+                            && layout.source_sha256 == subtree.artifact.sha256,
+                        "late layout worker identity mismatch"
+                    );
+                    storage::verify(&job.root, &layout.artifact, sh)?;
+                    job.manifest.layouts.insert(id, layout.clone());
+                    job.save()?;
+                    reclaim_subtree_file(job, &subtree, &layout)?;
+                    continue;
+                }
+            }
+            job.discard_uncommitted(&record_name)?;
+            let old_receipt = storage::owned(&job.root, &receipt)?;
+            if old_receipt.exists() {
+                let previous: WorkerReceipt = read_json(&old_receipt)?;
+                ensure!(
+                    previous.layout.is_none(),
+                    "cannot discard completed layout receipt"
+                );
+                fs::remove_file(old_receipt)?;
+            }
+            let request_path = storage::owned(&job.root, &request)?;
+            storage::atomic_json(
+                &request_path,
+                &Request {
+                    producer: BUILD.into(),
+                    sh,
+                    lease: lease_name,
+                    receipt,
+                    task: WorkerTask::Layout { subtree, phase },
+                },
+            )?;
+            let log_path = storage::owned(&job.root, &log)?;
+            let spawned = spawn_worker(&job.root, &request_path, &log_path, id, lease)?;
+            running.push(spawned);
+            job.manifest.actual_concurrency = job.manifest.actual_concurrency.max(running.len());
+        }
+        let _ = guard.limit_pids();
+        let mut finished = None;
+        for (i, active) in running.iter_mut().enumerate() {
+            if let Some(status) = active.child.try_wait()? {
+                finished = Some((i, status));
+                break;
+            }
+        }
+        let Some((index, status)) = finished else {
+            std::thread::sleep(Duration::from_millis(50));
+            continue;
+        };
+        let active = running.swap_remove(index);
+        let path = storage::owned(&job.root, &layout_receipt_name(active.bucket))?;
+        let receipt: Option<WorkerReceipt> = if path.exists() {
+            Some(read_json(&path)?)
+        } else {
+            None
+        };
+        if status.success() {
+            let receipt = receipt.context("successful layout worker omitted receipt")?;
+            ensure!(receipt.producer == BUILD, "layout worker identity mismatch");
+            let layout = receipt
+                .layout
+                .context("successful layout worker omitted layout")?;
+            storage::verify(&job.root, &layout.artifact, sh)?;
+            let subtree = job.manifest.subtrees[&active.bucket].clone();
+            job.manifest.layouts.insert(active.bucket, layout.clone());
+            job.save()?;
+            reclaim_subtree_file(job, &subtree, &layout)?;
+        } else {
+            bail!(
+                "layout for bucket {} failed ({status}): {}; checkpoints retained",
+                active.bucket,
+                receipt
+                    .and_then(|v| v.error)
+                    .unwrap_or_else(|| "see layout worker log".into())
+            );
+        }
+    }
+    job.manifest
+        .timings_seconds
+        .insert("layout_wall".into(), started.elapsed().as_secs_f64());
+    job.measure_scratch()?;
     job.save()
 }
 
@@ -851,79 +1154,145 @@ fn worker(root: &Path, request: &Path, parent: u32) -> Result<()> {
     let lease = OpenOptions::new()
         .read(true)
         .write(true)
-        .open(storage::owned(
-            root,
-            &format!("workers/{:08}.lease", request.bucket.id),
-        )?)?;
+        .open(storage::owned(root, &request.lease)?)?;
     lease.lock_exclusive()?;
     resources::parent_death_guard(parent)?;
-    #[cfg(feature = "test-hooks")]
-    if std::env::var("SPARK_OOC_FAULT")
-        .is_ok_and(|v| v == format!("worker-pause-{}", request.bucket.id))
-    {
-        fs::write(
-            storage::owned(root, &format!("workers/{:08}.ready", request.bucket.id))?,
-            b"lease held",
-        )?;
-        std::thread::sleep(Duration::from_secs(30));
-    }
-    crate::faults::checkpoint(&format!("worker-{}", request.bucket.id));
-    #[cfg(all(windows, feature = "test-hooks"))]
-    if std::env::var("SPARK_OOC_FAULT")
-        .is_ok_and(|v| v == format!("worker-limit-{}", request.bucket.id))
-    {
-        use windows_sys::Win32::System::Memory::{
-            VirtualAlloc, MEM_COMMIT, MEM_RESERVE, PAGE_READWRITE,
-        };
-        let allocation = unsafe {
-            VirtualAlloc(
-                std::ptr::null(),
-                (resources::PROCESS_LIMIT + 65536) as usize,
-                MEM_COMMIT | MEM_RESERVE,
-                PAGE_READWRITE,
-            )
-        };
-        ensure!(
-            allocation.is_null(),
-            "resource guard allowed an oversized allocation"
-        );
-        std::process::exit(87);
-    }
+
     let started = Instant::now();
-    let result = subtree::build(root, &request.bucket, request.sh);
-    let subdivide = result
-        .as_ref()
-        .err()
-        .and_then(|v| v.downcast_ref::<BuildError>())
-        .is_some_and(|v| matches!(v, BuildError::ChildCount { .. }));
-    let error = result.as_ref().err().map(|v| format!("{v:#}"));
-    let success = result.is_ok();
+    let (subtree_out, layout_out, subdivide, error, success) = match request.task {
+        WorkerTask::Build { bucket, max_roots } => {
+            #[cfg(feature = "test-hooks")]
+            if std::env::var("SPARK_OOC_FAULT")
+                .is_ok_and(|v| v == format!("worker-pause-{}", bucket.id))
+            {
+                fs::write(
+                    storage::owned(root, &format!("workers/{:08}.ready", bucket.id))?,
+                    b"lease held",
+                )?;
+                std::thread::sleep(Duration::from_secs(30));
+            }
+            crate::faults::checkpoint(&format!("worker-{}", bucket.id));
+            #[cfg(all(windows, feature = "test-hooks"))]
+            if std::env::var("SPARK_OOC_FAULT")
+                .is_ok_and(|v| v == format!("worker-limit-{}", bucket.id))
+            {
+                use windows_sys::Win32::System::Memory::{
+                    VirtualAlloc, MEM_COMMIT, MEM_RESERVE, PAGE_READWRITE,
+                };
+                let allocation = unsafe {
+                    VirtualAlloc(
+                        std::ptr::null(),
+                        (resources::PROCESS_LIMIT + 65536) as usize,
+                        MEM_COMMIT | MEM_RESERVE,
+                        PAGE_READWRITE,
+                    )
+                };
+                ensure!(
+                    allocation.is_null(),
+                    "resource guard allowed an oversized allocation"
+                );
+                std::process::exit(87);
+            }
+            let result = subtree::build(root, &bucket, request.sh, max_roots);
+            let subdivide = result
+                .as_ref()
+                .err()
+                .and_then(|v| v.downcast_ref::<BuildError>())
+                .is_some_and(|v| matches!(v, BuildError::ChildCount { .. }));
+            let error = result.as_ref().err().map(|v| format!("{v:#}"));
+            let success = result.is_ok();
+            (result.ok(), None, subdivide, error, success)
+        }
+        WorkerTask::Layout { subtree, phase } => {
+            crate::faults::checkpoint(&format!("layout-{}", subtree.bucket));
+            let result = subtree::layout_phase(root, &subtree, request.sh, phase);
+            let error = result.as_ref().err().map(|v| format!("{v:#}"));
+            let success = result.is_ok();
+            (None, result.ok(), false, error, success)
+        }
+    };
+
     let receipt = WorkerReceipt {
         producer: BUILD.into(),
-        subtree: result.ok(),
+        subtree: subtree_out,
+        layout: layout_out,
         error,
         subdivide,
         seconds: started.elapsed().as_secs_f64(),
         memory: resources::self_measurement()?,
     };
-    storage::atomic_json(
-        &storage::owned(root, &receipt_name(request.bucket.id))?,
-        &receipt,
-    )?;
+    storage::atomic_json(&storage::owned(root, &request.receipt)?, &receipt)?;
     crate::faults::checkpoint("worker-receipt");
     ensure!(success, "{}", receipt.error.unwrap_or_default());
     Ok(())
 }
 
+fn read_chunk_journal(path: &Path) -> Result<Vec<ChunkReceipt>> {
+    storage::reject_links(path)?;
+    let mut receipts = Vec::new();
+    let reader = BufReader::with_capacity(IO_BUFFER, File::open(path)?);
+    for line in reader.lines() {
+        let Ok(line) = line else {
+            break;
+        };
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        match serde_json::from_str::<ChunkReceipt>(trimmed) {
+            Ok(receipt) => receipts.push(receipt),
+            // A crash mid-append can leave an incomplete trailing JSON line.
+            // Stop here; RadStreamWriter::resume verifies all prior receipts
+            // and truncates any uncommitted tail bytes.
+            Err(_) => break,
+        }
+    }
+    Ok(receipts)
+}
+
+fn write_chunk_journal(path: &Path, chunks: &[ChunkReceipt]) -> Result<BufWriter<File>> {
+    storage::reject_links(path)?;
+    let file = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(path)?;
+    let mut writer = BufWriter::with_capacity(IO_BUFFER, file);
+    for chunk in chunks {
+        serde_json::to_writer(&mut writer, chunk)?;
+        writer.write_all(b"\n")?;
+    }
+    writer.flush()?;
+    writer.get_ref().sync_data()?;
+    Ok(writer)
+}
+
 fn encode(
     job: &mut Job,
     assembly: &Assembly,
-    subtrees: &[Subtree],
+    layouts: &[BucketLayout],
     concurrency: usize,
 ) -> Result<()> {
     let profile = job.manifest.profile.clone().unwrap();
     let comment = "spark-sc out-of-core v1".to_string();
     storage::reject_links(&job.manifest.temporary_output)?;
+    job.manifest.scratch.insert("chunks.jsonl".into());
+    let journal_path = storage::owned(&job.root, "chunks.jsonl")?;
+    if journal_path.exists() {
+        let journal = read_chunk_journal(&journal_path)?;
+        if journal.len() > job.manifest.chunks.len() {
+            ensure!(
+                journal
+                    .iter()
+                    .zip(&job.manifest.chunks)
+                    .all(|(a, b)| a.offset == b.offset
+                        && a.bytes == b.bytes
+                        && a.sha256 == b.sha256),
+                "chunk journal disagrees with manifest prefix"
+            );
+            job.manifest.chunks = journal;
+        }
+    }
     storage::require_space(
         job.manifest.output.parent().unwrap(),
         assembly
@@ -956,45 +1325,84 @@ fn encode(
             comment,
         )?
     };
+    let mut journal = write_chunk_journal(&journal_path, &job.manifest.chunks)?;
     let sh = job.manifest.source.output_sh;
     let start = (job.manifest.chunks.len() as u64 * CHUNK_SIZE).min(assembly.count);
+    let mut unsynced = 0_usize;
     if start < assembly.count {
         let root = job.root.clone();
         // A fixed submission window bounds both work and out-of-order results.
         // A slow first chunk cannot permit submission beyond this window.
         let window = concurrency.clamp(1, 8);
         let mut pending = Vec::with_capacity(window);
-        assembly.visit(&root, subtrees, start, |base, records| {
+        assembly.visit(&root, layouts, start, |base, records| {
             pending.push((base, records));
             if pending.len() == window {
-                encode_window(job, &mut writer, &profile, sh, std::mem::take(&mut pending))?;
+                unsynced += encode_window(
+                    job,
+                    &mut writer,
+                    &mut journal,
+                    &profile,
+                    sh,
+                    std::mem::take(&mut pending),
+                )?;
+                if unsynced >= CHUNK_CHECKPOINT_INTERVAL {
+                    sync_chunk_checkpoint(&mut writer, &mut journal)?;
+                    unsynced = 0;
+                }
             }
             Ok(())
         })?;
         if !pending.is_empty() {
-            encode_window(job, &mut writer, &profile, sh, pending)?;
+            unsynced += encode_window(job, &mut writer, &mut journal, &profile, sh, pending)?;
         }
     }
-    writer.finish()
+    if unsynced > 0 {
+        sync_chunk_checkpoint(&mut writer, &mut journal)?;
+    }
+    drop(journal);
+    writer.finish()?;
+    job.measure_scratch()?;
+    job.save()?;
+    if journal_path.exists() {
+        fs::remove_file(&journal_path)?;
+    }
+    Ok(())
 }
+
+fn sync_chunk_checkpoint(
+    writer: &mut RadStreamWriter,
+    journal: &mut BufWriter<File>,
+) -> Result<()> {
+    writer.sync()?;
+    journal.flush()?;
+    journal.get_ref().sync_data()?;
+    Ok(())
+}
+
 fn encode_window(
     job: &mut Job,
     writer: &mut RadStreamWriter,
+    journal: &mut BufWriter<File>,
     profile: &ResolvedRadProfile,
     sh: usize,
     work: Vec<(u64, Vec<Record>)>,
-) -> Result<()> {
+) -> Result<usize> {
     let results = ordered_window(work, |(base, records)| {
         let count = records.len();
         profile
             .encoder(ChunkGetter::new(records, sh))
             .encode_chunk_at(0, count, base, &mut RadChunkBuffers::default())
     })?;
+    let count = results.len();
     for result in results {
-        job.manifest.chunks.push(writer.append(&result)?);
+        let receipt = writer.append(&result)?;
+        serde_json::to_writer(&mut *journal, &receipt)?;
+        journal.write_all(b"\n")?;
+        job.manifest.chunks.push(receipt);
     }
     crate::faults::checkpoint("output-before-manifest");
-    job.save()
+    Ok(count)
 }
 fn ordered_window<T: Send, R: Send>(
     work: Vec<T>,

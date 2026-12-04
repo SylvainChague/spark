@@ -65,20 +65,29 @@ are derived from stored values and refreshed after each merge. The original
 uncached builder remains the parity reference. Changing partitions changes
 coarse LoD merges; visual qualification is required before adopting output.
 
-Every subtree has a checksum, stable source IDs, and local breadth-first levels.
-The top tree carries bucket identity through sorting. Global addresses are
-derived from level metadata; there is no whole-model permutation. Bucket roots
-stay in the original opacity domain until all top merges finish. Compact LoD
-opacity and half-float rounding are applied exactly once to the logical stream.
+Each bucket worker builds a stop-early Bhatt forest down to at most `K` coarse
+portal roots (capped at 4,096 per bucket and 1.5M–2.0M total across buckets).
+The coordinator merges all portals globally across bucket boundaries with Bhatt
+and lays out the global top tree with `chunk_tree_size` (`phase=0`), packing the
+coarsest 1.5M–2.0M scene nodes into the earliest ~35–45 RAD chunks. Each bucket
+body is then laid out in parallel with phase-aligned `chunk_tree_size`
+(`phase = global_body_base % 65536`) so every 64K Hilbert octant aligns to actual
+RAD page boundaries, and superseded Stage 1 subtree files are immediately
+reclaimed. Portal roots stay in the original opacity domain until all top merges
+finish; compact LoD opacity and half-float rounding are applied exactly once to
+the logical stream.
 
 An asset-wide immutable profile is resolved using 65,536-bin, 64-bit histograms.
 Their percentile ranks and half-log-scale decoding match the existing resolver.
-The second stream pass uses the existing RAD property codecs, raw DEFLATE at
-level six, and 65,536-node chunks. At most eight encoding tasks/results occupy
-one submission window. A slow early chunk prevents submitting the next window.
-Only chunk descriptors and checksums accumulate globally. The writer reserves
-bounded JSON space, fills unused JSON bytes with whitespace, and uses normal
-zero alignment padding outside JSON. It emits no `.rad.meta` sidecar.
+The second stream pass reads the global top tree followed by one sequential pass
+per bucket body, using the existing RAD property codecs, raw DEFLATE at level
+six, and 65,536-node chunks. At most eight encoding tasks/results occupy one
+submission window. A slow early chunk prevents submitting the next window.
+During encoding, committed chunk receipts are appended to a bounded `chunks.jsonl`
+journal and synced every 64 chunks (avoiding quadratic `manifest.json` rewrites
+and per-chunk fsyncs), then consolidated into `manifest.json` on completion. The
+writer reserves bounded JSON space, fills unused JSON bytes with whitespace, and
+uses normal zero alignment padding outside JSON. It emits no `.rad.meta` sidecar.
 
 Publication requires an independent complete scan. That scan checks all chunks,
 profiles, property order, codec lengths, numeric values, and graph connectivity.
@@ -132,14 +141,11 @@ checks that committed payloads remain unchanged, and independently validates the
 final RAD. It refuses matched timing runs. Its timings cover the resume process,
 not an uninterrupted conversion. Keep the original failure logs.
 
-On Windows, monitor the Python supervisor's `status.json` while a job runs;
-read the native manifest only after the converter exits. A local reproduction
-confirmed that `MoveFileExW` replacement can fail while the destination is open
-even with `FileShare.Delete`. The native converter reports that I/O error and
-preserves committed checkpoints for resume. The Python supervisor retries
-sharing/access errors for at most five seconds, so its small status file is
-suitable for live polling. Close the status-file handle before parsing its
-snapshot. Persistent sharing failures and other I/O errors still stop the job.
+On Windows, both the native converter's `atomic_replace` and the Python
+supervisor retry transient `MoveFileExW` sharing/access errors (Windows errors 5
+and 32) for up to five seconds before failing and preserving checkpoints for
+resume. Still prefer monitoring `status.json` while a job runs and close reader
+handles promptly. Persistent sharing failures and other I/O errors stop the job.
 `tools/ooc/make_input.py --synthetic --count=1000000000` generates separated
 copies of validated real PLY data with an exact declared count, truncating the
 last copy. It records the construction and hash; retained counts come from the

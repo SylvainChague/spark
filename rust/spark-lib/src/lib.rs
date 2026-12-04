@@ -13,6 +13,8 @@ pub mod tiny_lod;
 pub mod bhatt_lod;
 #[cfg(all(feature = "bhatt_lod", feature = "gsplat"))]
 pub mod bhatt_lod_checked;
+#[cfg(feature = "gsplat")]
+pub mod chunk_tree_checked;
 #[cfg(feature = "ply")]
 pub mod ply;
 #[cfg(feature = "spz")]

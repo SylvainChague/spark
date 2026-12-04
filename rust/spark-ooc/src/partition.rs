@@ -167,8 +167,11 @@ pub fn split(
         let mut group = 0_u32;
         let mut count = 0;
         let mut groups = Vec::new();
-        for (index, n) in histogram.iter().enumerate() {
-            if count > 0 && count + *n > target {
+        for (index, &n) in histogram.iter().enumerate() {
+            if n == 0 {
+                continue;
+            }
+            if count > 0 && count + n > target {
                 groups.push(count);
                 group += 1;
                 count = 0;
@@ -234,10 +237,16 @@ pub fn split(
     // prefix sums reserve a contiguous range for every bucket, so even randomly
     // ordered billion-record inputs cannot create per-batch span metadata.
     let mut output_buffer = Vec::with_capacity(SCATTER_BATCH * Record::size(sh));
+    let mut records = Vec::with_capacity(SCATTER_BATCH);
+    let mut keys = Vec::with_capacity(SCATTER_BATCH);
+    let mut counts = vec![0_usize; bucket_count];
+    let mut starts = Vec::with_capacity(bucket_count + 1);
+    let mut cursor = vec![0_usize; bucket_count];
+    let mut order = Vec::with_capacity(SCATTER_BATCH);
     loop {
-        let mut records = Vec::with_capacity(SCATTER_BATCH);
-        let mut keys = Vec::with_capacity(SCATTER_BATCH);
-        let mut counts = vec![0_usize; bucket_count];
+        records.clear();
+        keys.clear();
+        counts.fill(0);
         while records.len() < SCATTER_BATCH {
             let Some(record) = reader.next()? else {
                 break;
@@ -256,14 +265,14 @@ pub fn split(
         if records.is_empty() {
             break;
         }
-        let mut starts = Vec::with_capacity(bucket_count + 1);
+        starts.clear();
         starts.push(0);
-        for count in &counts {
+        for &count in &counts {
             starts.push(starts.last().unwrap() + count);
         }
-        let mut cursor = starts[..bucket_count].to_vec();
-        let mut order = vec![0_usize; records.len()];
-        for (i, key) in keys.into_iter().enumerate() {
+        cursor.copy_from_slice(&starts[..bucket_count]);
+        order.resize(records.len(), 0);
+        for (i, &key) in keys.iter().enumerate() {
             order[cursor[key]] = i;
             cursor[key] += 1;
         }

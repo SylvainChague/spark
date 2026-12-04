@@ -149,9 +149,13 @@ impl RadStreamWriter {
             sha256: format!("{:x}", Sha256::digest(bytes)),
         };
         self.file.write_all(bytes)?;
-        self.file.sync_data()?;
         self.chunks.push(chunk.clone());
         Ok(chunk)
+    }
+
+    pub fn sync(&mut self) -> Result<()> {
+        self.file.sync_data()?;
+        Ok(())
     }
 
     pub fn finish(mut self) -> Result<()> {

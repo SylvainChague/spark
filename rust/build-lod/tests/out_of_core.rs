@@ -121,6 +121,14 @@ fn worker_counts_resume_and_cleanup_preserve_output() {
         serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
     assert_eq!(manifest["validation"]["leaves"], 50000);
     assert!(manifest["chunks"].as_array().unwrap().len() > 1);
+    let layouts = manifest["layouts"].as_object().unwrap();
+    assert!(layouts.len() >= 2);
+    assert!(
+        layouts
+            .values()
+            .any(|v| v["phase"].as_u64().unwrap_or(0) != 0 && v["body_count"].as_u64().unwrap_or(0) > 0),
+        "expected phase-aligned bucket body layout in multi-bucket run"
+    );
     let expected = fs::read(fixture.0.join("one.rad")).unwrap();
     let temporary = PathBuf::from(manifest["temporary_output"].as_str().unwrap());
     let mut trailing = expected.clone();
@@ -369,4 +377,84 @@ fn confirmed_limit_failure_subdivides_only_failed_bucket() {
     assert!(manifest["buckets"].as_array().unwrap().len() >= 2);
     assert!(manifest["subtrees"].get("0").is_none());
     assert_eq!(manifest["validation"]["leaves"], 32769);
+}
+
+#[test]
+fn chunk_journal_resume_adopts_valid_prefix_and_ignores_truncated_tail() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(50000, 1, false);
+    success(fixture.convert(&input, "job", 2, 17000, &[]));
+    let expected = fs::read(fixture.0.join("job.rad")).unwrap();
+    let manifest_path = fixture.0.join("job/manifest.json");
+    let mut manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+    let first_chunk = manifest["chunks"].as_array().unwrap()[0].clone();
+    let temporary = PathBuf::from(manifest["temporary_output"].as_str().unwrap());
+    let mut partial = expected.clone();
+    partial.extend_from_slice(b"trailing uncommitted bytes");
+    fs::write(&temporary, partial).unwrap();
+    fs::remove_file(fixture.0.join("job.rad")).unwrap();
+
+    // Simulate a crash mid-encode: manifest has 0 chunks, while chunks.jsonl
+    // holds 1 synced chunk receipt followed by a truncated partial JSON line.
+    let journal = format!("{}\n{{\"offset\":123,\"bytes\":", serde_json::to_string(&first_chunk).unwrap());
+    fs::write(fixture.0.join("job/chunks.jsonl"), journal).unwrap();
+    manifest["complete"] = false.into();
+    manifest["validation"] = serde_json::Value::Null;
+    manifest["chunks"] = serde_json::json!([]);
+    fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+
+    success(fixture.operation("job", "--resume"));
+    assert_eq!(expected, fs::read(fixture.0.join("job.rad")).unwrap());
+    assert!(!fixture.0.join("job/chunks.jsonl").exists());
+}
+
+#[cfg(feature = "ooc-test-hooks")]
+#[test]
+fn layout_worker_interruption_resumes_cleanly_to_identical_output() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(50000, 0, false);
+    success(fixture.convert(&input, "clean", 2, 17000, &[]));
+    let expected = fs::read(fixture.0.join("clean.rad")).unwrap();
+
+    let output = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--out-of-core")
+        .arg(&input)
+        .arg(format!("--output={}", fixture.0.join("interrupted.rad").display()))
+        .arg(format!("--job-dir={}", fixture.0.join("interrupted").display()))
+        .arg("--workers=2")
+        .arg("--memory-gib=16")
+        .arg("--bucket-splats=17000")
+        .env("SPARK_OOC_FAULT", "layout-1")
+        .output()
+        .unwrap();
+    assert!(!output.status.success(), "layout-1 fault did not fire");
+    success(fixture.operation("interrupted", "--resume"));
+    assert_eq!(expected, fs::read(fixture.0.join("interrupted.rad")).unwrap());
+}
+
+#[test]
+fn accepts_ply_float32_property_type_alias() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(32, 0, false);
+    let mut bytes = fs::read(&input).unwrap();
+    let header_end = bytes
+        .windows(11)
+        .position(|v| v == b"end_header\n")
+        .unwrap()
+        + 11;
+    let header = std::str::from_utf8(&bytes[..header_end])
+        .unwrap()
+        .replace("property float ", "property float32 ");
+    let mut patched = header.into_bytes();
+    patched.extend_from_slice(&bytes[header_end..]);
+    bytes = patched;
+    fs::write(&input, bytes).unwrap();
+    success(fixture.convert(&input, "alias", 1, 100, &[]));
+    assert_eq!(
+        spark_ooc::validate::file(&fixture.0.join("alias.rad"))
+            .unwrap()
+            .leaves,
+        32
+    );
 }

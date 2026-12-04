@@ -34,6 +34,7 @@ type Result<T> = std::result::Result<T, BuildError>;
 /// Original input index for leaves; usize::MAX for generated interior nodes.
 pub struct BuildReport {
     pub leaf_input_indices: Vec<usize>,
+    pub root_indices: Vec<usize>,
 }
 
 struct CachedNode {
@@ -111,13 +112,30 @@ pub fn compute_lod_tree_checked(
     use_cache: bool,
     logger: impl Fn(&str),
 ) -> Result<BuildReport> {
+    compute_lod_tree_checked_max_roots(nodes, lod_base, 1, use_cache, logger)
+}
+
+/// Builds a checked Bhatt LoD forest, stopping merges once at most `max_roots`
+/// active roots remain. With `max_roots == 1`, output is identical to the
+/// single-root builder.
+pub fn compute_lod_tree_checked_max_roots(
+    nodes: &mut GsplatArray,
+    lod_base: f32,
+    max_roots: usize,
+    use_cache: bool,
+    logger: impl Fn(&str),
+) -> Result<BuildReport> {
     if !lod_base.is_finite() || lod_base <= 1.0 {
         return Err(BuildError::Numeric("invalid LoD base".into()));
+    }
+    if max_roots == 0 {
+        return Err(BuildError::Numeric("invalid max_roots".into()));
     }
     let initial = nodes.len();
     if initial == 0 {
         return Ok(BuildReport {
             leaf_input_indices: Vec::new(),
+            root_indices: Vec::new(),
         });
     }
     let mut cache: Vec<_> = (0..initial)
@@ -146,11 +164,12 @@ pub fn compute_lod_tree_checked(
         .ok_or_else(|| BuildError::Numeric("node-count overflow".into()))?;
     let mut live = Vec::with_capacity(capacity);
     live.resize(initial, true);
+    let mut live_roots = initial;
     let mut level = cache[0].feature.max(0.000001).log(2.0).ceil() as i32;
     let mut frontier = 0;
     let mut active = BinaryHeap::new();
     let mut cells = AHashMap::<I64Vec3, SmallVec<[usize; 8]>>::new();
-    loop {
+    while live_roots > max_roots {
         let step = 2.0_f32.powf(level as f32);
         if !step.is_finite() || step <= 0.0 {
             return Err(BuildError::Numeric("merge scale exhausted".into()));
@@ -224,6 +243,10 @@ pub fn compute_lod_tree_checked(
             live[best.0] = false;
             cells.get_mut(&best.2).unwrap().retain(|v| *v != best.0);
             live.push(true);
+            live_roots -= 1;
+            if live_roots <= max_roots {
+                break;
+            }
             let size = cache[merged].feature;
             if size > step {
                 next.push((OrderedFloat(-size), merged));
@@ -235,16 +258,28 @@ pub fn compute_lod_tree_checked(
                 active.push((OrderedFloat(-size), merged));
             }
         }
+        if live_roots <= max_roots {
+            break;
+        }
         level += 1;
         active.extend(next);
         if frontier == initial && active.len() <= 1 {
             break;
         }
     }
-    let root = nodes.len() - 1;
+    let roots: Vec<usize> = live
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &alive)| alive.then_some(i))
+        .collect();
+    if roots.len() != live_roots || roots.is_empty() || roots.len() > max_roots {
+        return Err(BuildError::Numeric("root count mismatch".into()));
+    }
     let mut keep = vec![false; nodes.len()];
     keep[..initial].fill(true);
-    keep[root] = true;
+    for &root in &roots {
+        keep[root] = true;
+    }
     // Binary parents were appended after both children. Ascending IDs are a
     // postorder, avoiding recursion even for a highly unbalanced merge tree.
     let mut scores = vec![0.0_f32; nodes.len()];
@@ -288,36 +323,66 @@ pub fn compute_lod_tree_checked(
     drop(scores);
     let output_count = keep.iter().filter(|&&v| v).count();
     let mut indices = Vec::with_capacity(nodes.len());
-    indices.push(root);
-    let mut limit = cache[root].feature;
-    let mut pending = vec![root];
-    loop {
-        let mut next = Vec::new();
-        for index in pending.drain(..) {
-            let mut stack = vec![index];
-            while let Some(index) = stack.pop() {
-                if cache[index].feature < limit {
-                    next.push(index);
-                    continue;
+    let root_indices = if roots.len() == 1 {
+        let root = roots[0];
+        indices.push(root);
+        let mut limit = cache[root].feature;
+        let mut pending = vec![root];
+        loop {
+            let mut next = Vec::new();
+            for index in pending.drain(..) {
+                let mut stack = vec![index];
+                while let Some(index) = stack.pop() {
+                    if cache[index].feature < limit {
+                        next.push(index);
+                        continue;
+                    }
+                    let mut children = nodes.get_children(index);
+                    if children.is_empty() {
+                        continue;
+                    }
+                    let remapped: SmallVec<[usize; 8]> =
+                        (indices.len()..indices.len() + children.len()).collect();
+                    nodes.set_children(index, &remapped);
+                    children.sort();
+                    indices.extend(children.iter().copied());
+                    stack.extend(children.iter().rev().copied());
                 }
-                let mut children = nodes.get_children(index);
-                if children.is_empty() {
-                    continue;
-                }
-                let remapped: SmallVec<[usize; 8]> =
-                    (indices.len()..indices.len() + children.len()).collect();
-                nodes.set_children(index, &remapped);
-                children.sort();
-                indices.extend(children.iter().copied());
-                stack.extend(children.iter().rev().copied());
+            }
+            if next.is_empty() {
+                break;
+            }
+            limit /= 4.0;
+            pending = next;
+        }
+        vec![0]
+    } else {
+        let mut new_pos = vec![usize::MAX; nodes.len()];
+        for &root in &roots {
+            new_pos[root] = indices.len();
+            indices.push(root);
+        }
+        for (i, &k) in keep.iter().enumerate() {
+            if k && new_pos[i] == usize::MAX {
+                new_pos[i] = indices.len();
+                indices.push(i);
             }
         }
-        if next.is_empty() {
-            break;
+        for &old in &indices {
+            let mut children = nodes.get_children(old);
+            if !children.is_empty() {
+                for child in &mut children {
+                    let mapped = new_pos[*child];
+                    if mapped == usize::MAX {
+                        return Err(BuildError::Numeric("pruned child reference".into()));
+                    }
+                    *child = mapped;
+                }
+                nodes.set_children(old, &children);
+            }
         }
-        limit /= 4.0;
-        pending = next;
-    }
+        (0..roots.len()).collect()
+    };
     if indices.len() != output_count {
         return Err(BuildError::Numeric("pruning coverage mismatch".into()));
     }
@@ -332,6 +397,7 @@ pub fn compute_lod_tree_checked(
     nodes.truncate(output_count);
     Ok(BuildReport {
         leaf_input_indices: leaves,
+        root_indices,
     })
 }
 

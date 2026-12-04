@@ -104,29 +104,41 @@ pub fn atomic_replace(from: &Path, to: &Path) -> Result<()> {
     #[cfg(windows)]
     {
         use std::os::windows::ffi::OsStrExt;
+        use std::time::Duration;
         use windows_sys::Win32::Storage::FileSystem::{
             MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH,
         };
         let from: Vec<u16> = from.as_os_str().encode_wide().chain(Some(0)).collect();
         let to: Vec<u16> = to.as_os_str().encode_wide().chain(Some(0)).collect();
-        ensure!(
-            unsafe {
+        // Windows readers, antivirus or indexers can briefly hold the destination
+        // open without FILE_SHARE_DELETE. Retry transient sharing/access errors
+        // for up to 5 seconds; permanent failures still stop the job.
+        for attempt in 0..=50 {
+            if unsafe {
                 MoveFileExW(
                     from.as_ptr(),
                     to.as_ptr(),
                     MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
                 )
-            } != 0,
-            "atomic rename failed: {}",
-            std::io::Error::last_os_error()
-        );
+            } != 0
+            {
+                return Ok(());
+            }
+            let error = std::io::Error::last_os_error();
+            let retryable = matches!(error.raw_os_error(), Some(5 | 32));
+            if !retryable || attempt == 50 {
+                anyhow::bail!("atomic rename failed: {error}");
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        unreachable!()
     }
     #[cfg(not(windows))]
     {
         fs::rename(from, to)?;
         File::open(to.parent().context("missing parent")?)?.sync_all()?;
+        Ok(())
     }
-    Ok(())
 }
 
 pub fn atomic_json<T: Serialize>(path: &Path, value: &T) -> Result<()> {
@@ -322,7 +334,10 @@ mod tests {
         struct FullDisk;
         impl Write for FullDisk {
             fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
-                Err(std::io::Error::from(std::io::ErrorKind::StorageFull))
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::Other,
+                    "storage full",
+                ))
             }
             fn flush(&mut self) -> std::io::Result<()> {
                 Ok(())
@@ -332,7 +347,36 @@ mod tests {
             write_buffered_json(&mut FullDisk, &serde_json::json!({"count": 1})).unwrap_err();
         assert_eq!(
             error.downcast_ref::<std::io::Error>().unwrap().kind(),
-            std::io::ErrorKind::StorageFull
+            std::io::ErrorKind::Other
         );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn atomic_replace_retries_transient_windows_sharing_conflict() -> Result<()> {
+        use std::os::windows::fs::OpenOptionsExt;
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "spark-ooc-replace-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&dir)?;
+        let target = dir.join("manifest.json");
+        let temp = dir.join("manifest.json.new");
+        fs::write(&target, b"old")?;
+        fs::write(&temp, b"new")?;
+        // Hold target open without FILE_SHARE_DELETE, then release after 250 ms.
+        let held = OpenOptions::new().read(true).share_mode(1).open(&target)?;
+        let releaser = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(250));
+            drop(held);
+        });
+        atomic_replace(&temp, &target)?;
+        releaser.join().unwrap();
+        assert_eq!(fs::read(&target)?, b"new");
+        let _ = fs::remove_dir_all(&dir);
+        Ok(())
     }
 }
