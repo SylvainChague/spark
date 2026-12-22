@@ -123,6 +123,8 @@ def main():
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--mode", choices=["candidate", "matched"], default="candidate")
     parser.add_argument("--max-sh", type=int, choices=[0, 1], required=True)
+    parser.add_argument("--coords", choices=["ldb", "rdb", "lub", "rub", "ldf", "rdf", "luf", "ruf"],
+                        help="Source frame for paired RAD/index candidates. Omit for legacy binaries.")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     args.source = args.source.resolve(); args.candidate = args.candidate.resolve(); args.work = args.work.resolve()
@@ -133,6 +135,8 @@ def main():
     intent = dict(source=str(args.source), source_sha256=args.source_sha256.lower(), candidate=str(args.candidate),
                   candidate_sha256=sha256(args.candidate), baseline=str(args.baseline), baseline_sha256=args.baseline_sha256,
                   mode=args.mode, max_sh=args.max_sh, memory_gib=64, workers=8, bucket_splats=2_000_000)
+    if args.coords:
+        intent["coords"] = args.coords
     if args.resume:
         assert json.loads((args.work / "intent.json").read_text()) == intent, "Qualification identity changed"
     else:
@@ -165,6 +169,8 @@ def main():
         if variant == "candidate":
             command = [str(args.candidate), "--out-of-core", str(local_input), f"--output={output}",
                        f"--job-dir={folder / 'job'}", "--memory-gib=64", "--workers=8", "--bucket-splats=2000000", f"--max-sh={args.max_sh}"]
+            if args.coords:
+                command.append(f"--coords={args.coords}")
         else:
             command = [str(args.baseline), "--gsplat", "--quality", f"--max-sh={args.max_sh}", "--rad", str(local_input)]
         conversion = run(command, folder, args.work / "status.json", "convert")

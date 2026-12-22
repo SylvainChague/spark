@@ -1,25 +1,50 @@
 # Native out-of-core RAD conversion
 
 `build-lod --out-of-core` is an opt-in CPU converter for standard binary
-little-endian Gaussian PLY files. It produces one embedded Spark RAD v1 file
-with SH0 or SH1. The legacy command line and conversion path remain the default.
+little-endian Gaussian PLY files. It produces an embedded SH0 or SH1 Spark RAD
+and a sibling Unity `.radindex` v1 file. The standalone `spark-ooc` executable
+supports the same out-of-core commands. Other `build-lod` conversions keep
+their existing behavior.
 
 ```powershell
-cargo build --locked --manifest-path rust/Cargo.toml -p build-lod --no-default-features --release
-rust/target/release/build-lod.exe --out-of-core input.ply --output=scene.rad --job-dir=scene-job --memory-gib=64 --workers=8 --bucket-splats=2000000 --max-sh=1
+cargo build --locked --manifest-path rust/Cargo.toml -p build-lod -p spark-ooc --no-default-features --release
+rust/target/release/build-lod.exe --out-of-core input.ply --coords=rdf --output=scene.rad --job-dir=scene-job --memory-gib=64 --workers=8 --bucket-splats=2000000 --max-sh=1
 rust/target/release/build-lod.exe --resume --job-dir=scene-job --workers=4 --memory-gib=32
 rust/target/release/build-lod.exe --validate-rad scene.rad
 rust/target/release/build-lod.exe --cleanup --job-dir=scene-job
 ```
 
 Paths must have existing parent directories. A new job requires an empty or
-absent job directory and a nonexistent output. The output's adjacent
-`.spark-ooc.partial` name is reserved by the job. Unsupported input layouts,
+absent job directory. Both output names and their adjacent
+`.spark-ooc.partial` files must be available. Unsupported input layouts,
 legacy transformation/export flags, duplicate options, and insufficient budgets
 fail with a nonzero exit code. SH2/SH3 inputs require explicit `--max-sh=0` or
-`--max-sh=1`; otherwise SH0/SH1 degree is preserved. Empty retained models fail
-explicitly. Input coordinates are preserved: choose the original source
-coordinate convention in Unity, e.g. RDF for the MRSC LichtFeld dataset.
+`--max-sh=1`. Otherwise SH0/SH1 degree is preserved. Empty retained models fail
+explicitly.
+
+## Choosing a frame and indexing existing files
+
+Set `--coords` to the source axes in X/Y/Z order. Use `ldb`, `rdb`, `lub`,
+`rub`, `ldf`, `rdf`, `luf` or `ruf`. For example, MRSC uses `rdf` (right,
+down, forward). Conversion preserves the original coordinates in the RAD.
+The index stores Unity-space page origins and bounds for the declared frame.
+
+To index an existing embedded RAD without re-conversion, run
+
+```powershell
+rust/target/release/spark-ooc.exe index --rad existing.rad --coords rdf
+```
+
+This validates the complete hierarchy and Unity encoding profile, then
+publishes `existing.radindex`. Use `--out <path>` to choose another destination.
+Only `--force` permits replacement. An alias of the input is always rejected.
+External chunk files and SH degrees above 1 are unsupported by this producer.
+
+The index includes SHA-256 digests of the aligned RAD header and the full
+source file, plus a self-digest. Verify the full source digest at deployment
+and keep the pair immutable. A length and header check alone cannot detect a
+same-size payload change. Standalone `--skip-full-sha256` skips the full hash
+while preserving payload validation, header identity and bounds.
 
 ## Resource contract
 
@@ -100,7 +125,9 @@ connected rooted graph. Every retained input leaf must survive exactly once.
 The job holds an exclusive lock. `manifest.json` records source SHA-256, producer
 identity, immutable options, partitions, completed subtree checksums, profile,
 committed output chunks, timings and resource measurements. Resume requires the
-same producer build and source content; only workers and memory may change.
+same producer build and source content. Only workers and memory may change.
+A v3 job retains the declared frame. Omit `--coords` on resume or repeat it
+unchanged. Use the original converter for older job manifests.
 Changing source, features, compiler identity, or algorithm source requires a new
 job. Completed worker receipts can be adopted after a coordinator interruption.
 Workers are tied to their coordinator's lifetime using a Windows kill-on-close
@@ -108,8 +135,14 @@ job or a Linux parent-death signal. Bucket leases prevent an immediate resume
 from replacing a checkpoint while an old worker is still shutting down.
 Uncommitted trailing output is discarded to the last verified chunk boundary.
 
-Success retains the source, final RAD and checkpoints. Explicit cleanup requires
-a completed job and a fresh verification of the final RAD. It removes only
+The producer saves both validation receipts before publishing the RAD and then
+its index. Each rename is atomic. Wait for completion and `receipt.json` before
+consuming the pair. If interrupted between renames, resume verifies the RAD and
+publishes the verified temporary index. Completed resume and cleanup reject a
+missing or changed member of the pair.
+
+Success retains the source, both outputs and checkpoints. Explicit cleanup
+requires a completed job and fresh verification of both files. It removes only
 listed scratch files inside the resolved job directory, rejects reparse/symlink
 paths, and preserves unknown files, `manifest.json`, `receipt.json`, ingestion
 and worker receipts. Partial jobs are never cleaned by this operation.
@@ -130,6 +163,8 @@ does not establish Linux runtime qualification.
 
 `tools/ooc/qualify.py` runs a finite candidate pilot or three matched alternating
 baseline/candidate pairs with independent full validation in both measurements.
+Pass `--coords` for v3 candidates, or set `coords` on each real and synthetic
+input in a campaign config. Omit the option for older pinned candidates.
 It preserves the stock binary, hashes inputs and binaries, records cache policy,
 co-tenants, timings and resource samples, and never deletes generated evidence.
 Interrupted partial benchmark attempts must be retained and excluded from

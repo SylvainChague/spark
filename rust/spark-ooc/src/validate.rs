@@ -1,4 +1,5 @@
 //! Independent bounded validation of the published embedded RAD contract.
+use crate::rad_index::{Builder, Coordinates, IndexValidation};
 use crate::rad_stream::{CHUNK_SIZE, MAX_NODES};
 use anyhow::{bail, ensure, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -19,7 +20,10 @@ pub struct Validation {
     pub count: u64,
     pub leaves: u64,
     pub bytes: u64,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub sha256: String,
+    pub rad_header_sha256: String,
+    pub rad_header_bytes: u64,
 }
 fn number(v: &Value, key: &str) -> Result<u64> {
     v[key]
@@ -89,6 +93,22 @@ impl SplatReceiver for Receiver {
 /// node limit. Forward-only edges, unique parents, and N-1 covered nodes prove
 /// full root connectivity, including detection of disconnected components.
 pub fn file(path: &Path) -> Result<Validation> {
+    scan(path, None, true)
+}
+
+pub(crate) fn file_with_index(
+    path: &Path,
+    dest: &Path,
+    coords: Coordinates,
+    full: bool,
+) -> Result<(Validation, IndexValidation)> {
+    let mut builder = Builder::new(coords);
+    let validation = scan(path, Some(&mut builder), full)?;
+    let index = builder.finish(dest, &validation, full)?;
+    Ok((validation, index))
+}
+
+fn scan(path: &Path, mut builder: Option<&mut Builder>, full: bool) -> Result<Validation> {
     let file = File::open(path)?;
     let bytes = file.metadata()?.len();
     let mut reader = BufReader::with_capacity(1024 * 1024, file);
@@ -108,6 +128,8 @@ pub fn file(path: &Path) -> Result<Validation> {
     let mut metadata = vec![0; align(length)];
     reader.read_exact(&mut metadata)?;
     hash.update(&metadata);
+    let rad_header_sha256 = format!("{:x}", hash.clone().finalize());
+    let rad_header_bytes = 8 + metadata.len() as u64;
     ensure!(
         metadata[length..].iter().all(|v| *v == 0),
         "nonzero metadata alignment padding"
@@ -171,7 +193,9 @@ pub fn file(path: &Path) -> Result<Validation> {
         );
         let mut data = vec![0; size as usize];
         reader.read_exact(&mut data)?;
-        hash.update(&data);
+        if full {
+            hash.update(&data);
+        }
         ensure!(
             u32::from_le_bytes(data[..4].try_into()?) == RAD_CHUNK_MAGIC,
             "invalid chunk magic"
@@ -213,6 +237,7 @@ pub fn file(path: &Path) -> Result<Validation> {
         );
         let mut property_offset = 0;
         let mut this_signature = Vec::new();
+        let mut geometry: [Vec<u8>; 3] = Default::default();
         // Bound inflation before invoking the shared decoder, whose historical
         // entry point assumes well-formed property sizes.
         for (prop, &name) in props.iter().zip(&expected_names) {
@@ -238,7 +263,9 @@ pub fn file(path: &Path) -> Result<Validation> {
             };
             let size = usize::try_from(number(prop, "bytes")?)?;
             ensure!(
-                size > 0 && property_offset + align(size) <= data.len() - payload,
+                size > 0
+                    && size <= data.len()
+                    && property_offset + align(size) <= data.len() - payload,
                 "property outside chunk"
             );
             let compressed = &data[payload + property_offset..payload + property_offset + size];
@@ -271,6 +298,14 @@ pub fn file(path: &Path) -> Result<Validation> {
                 prop["min"],
                 prop["max"]
             ]));
+            if builder.is_some() {
+                match name {
+                    "center" => geometry[0] = decoded,
+                    "alpha" => geometry[1] = decoded,
+                    "scales" => geometry[2] = decoded,
+                    _ => {}
+                }
+            }
             property_offset += align(size);
         }
         ensure!(
@@ -284,6 +319,18 @@ pub fn file(path: &Path) -> Result<Validation> {
             );
         } else {
             signature = Some(this_signature);
+        }
+        if let Some(index) = builder.as_deref_mut() {
+            index
+                .chunk(
+                    props,
+                    rad_header_bytes + offset + payload as u64,
+                    (data.len() - payload) as u32,
+                    n,
+                    sh as u8,
+                    &geometry,
+                )
+                .with_context(|| format!("Unity RAD index chunk {chunk_index}"))?;
         }
         let mut decoder = RadDecoder::new(Receiver::default());
         decoder.push(&data)?;
@@ -327,7 +374,13 @@ pub fn file(path: &Path) -> Result<Validation> {
         count,
         leaves,
         bytes,
-        sha256: format!("{:x}", hash.finalize()),
+        sha256: if full {
+            format!("{:x}", hash.finalize())
+        } else {
+            String::new()
+        },
+        rad_header_sha256,
+        rad_header_bytes,
     })
 }
 

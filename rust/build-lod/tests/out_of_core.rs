@@ -69,6 +69,7 @@ impl Fixture {
         extra: &[&str],
     ) -> Output {
         Command::new(env!("CARGO_BIN_EXE_build-lod"))
+            .arg("--coords=rdf")
             .arg("--out-of-core")
             .arg(input)
             .arg(format!(
@@ -116,6 +117,8 @@ fn worker_counts_resume_and_cleanup_preserve_output() {
         fs::read(fixture.0.join("one.rad")).unwrap(),
         fs::read(fixture.0.join("two.rad")).unwrap()
     );
+    let index = fs::read(fixture.0.join("one.radindex")).unwrap();
+    assert_eq!(index, fs::read(fixture.0.join("two.radindex")).unwrap());
     let manifest_path = fixture.0.join("one/manifest.json");
     let mut manifest: serde_json::Value =
         serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
@@ -135,14 +138,17 @@ fn worker_counts_resume_and_cleanup_preserve_output() {
     trailing.extend_from_slice(b"uncommitted trailing bytes");
     fs::write(&temporary, trailing).unwrap();
     fs::remove_file(fixture.0.join("one.rad")).unwrap();
+    fs::remove_file(fixture.0.join("one.radindex")).unwrap();
     manifest["complete"] = false.into();
     manifest["validation"] = serde_json::Value::Null;
+    manifest["index_validation"] = serde_json::Value::Null;
     // Keep the first durable chunk. Resume must verify and reuse it, discard
     // the uncommitted tail, and regenerate the remaining short final chunk.
     manifest["chunks"].as_array_mut().unwrap().truncate(1);
     fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
     success(fixture.operation("one", "--resume"));
     assert_eq!(expected, fs::read(fixture.0.join("one.rad")).unwrap());
+    assert_eq!(index, fs::read(fixture.0.join("one.radindex")).unwrap());
     fs::write(fixture.0.join("one/unrelated.txt"), "preserve me").unwrap();
     success(fixture.operation("one", "--cleanup"));
     assert!(fixture.0.join("one/receipt.json").is_file());
@@ -246,11 +252,16 @@ fn injected_failures_preserve_restart_boundaries() {
         "worker-0",
         "worker-receipt",
         "output-before-manifest",
+        "index-partial",
+        "index-receipt",
+        "publish-rad",
+        "publish-index",
         "publish-manifest",
     ] {
         let fixture = Fixture::new();
         let input = fixture.ply(35, 1, false);
         let output = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+            .arg("--coords=rdf")
             .arg("--out-of-core")
             .arg(input)
             .arg(format!("--output={}", fixture.0.join("job.rad").display()))
@@ -260,6 +271,18 @@ fn injected_failures_preserve_restart_boundaries() {
             .output()
             .unwrap();
         assert!(!output.status.success(), "fault {point} did not fire");
+        if matches!(point, "index-receipt" | "publish-rad") {
+            // Recovery must refuse a changed temporary and keep the previous
+            // publication boundary intact. Restore the verified bytes to resume.
+            assert_eq!(output.status.code(), Some(86));
+            let tmp = fixture.0.join("job.radindex.spark-ooc.partial");
+            let original = fs::read(&tmp).unwrap();
+            fs::write(&tmp, b"not the verified index").unwrap();
+            assert!(!fixture.operation("job", "--resume").status.success());
+            assert_eq!(fixture.0.join("job.rad").is_file(), point == "publish-rad");
+            assert!(!fixture.0.join("job.radindex").exists());
+            fs::write(tmp, original).unwrap();
+        }
         success(fixture.operation("job", "--resume"));
         assert_eq!(
             spark_ooc::validate::file(&fixture.0.join("job.rad"))
@@ -269,6 +292,8 @@ fn injected_failures_preserve_restart_boundaries() {
         );
         assert!(fixture.0.join("job/receipt.json").is_file());
         assert!(!fixture.0.join("job.rad.spark-ooc.partial").exists());
+        assert!(fixture.0.join("job.radindex").is_file());
+        assert!(!fixture.0.join("job.radindex.spark-ooc.partial").exists());
     }
 }
 
@@ -278,6 +303,7 @@ fn committed_ingest_receipt_cannot_adopt_a_changed_source() {
     let fixture = Fixture::new();
     let input = fixture.ply(35, 1, false);
     let result = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--coords=rdf")
         .arg("--out-of-core")
         .arg(&input)
         .arg(format!("--output={}", fixture.0.join("job.rad").display()))
@@ -305,6 +331,7 @@ fn job_object_rejects_commit_before_worker_load() {
     let fixture = Fixture::new();
     let input = fixture.ply(20, 0, false);
     let output = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--coords=rdf")
         .arg("--out-of-core")
         .arg(input)
         .arg(format!("--output={}", fixture.0.join("job.rad").display()))
@@ -328,6 +355,7 @@ fn killed_coordinator_releases_worker_before_immediate_resume() {
     let fixture = Fixture::new();
     let input = fixture.ply(50, 0, false);
     let mut child = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--coords=rdf")
         .arg("--out-of-core")
         .arg(input)
         .arg(format!("--output={}", fixture.0.join("job.rad").display()))
@@ -363,6 +391,7 @@ fn confirmed_limit_failure_subdivides_only_failed_bucket() {
     let fixture = Fixture::new();
     let input = fixture.ply(32769, 0, false);
     let output = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--coords=rdf")
         .arg("--out-of-core")
         .arg(input)
         .arg(format!("--output={}", fixture.0.join("job.rad").display()))
@@ -394,6 +423,7 @@ fn chunk_journal_resume_adopts_valid_prefix_and_ignores_truncated_tail() {
     partial.extend_from_slice(b"trailing uncommitted bytes");
     fs::write(&temporary, partial).unwrap();
     fs::remove_file(fixture.0.join("job.rad")).unwrap();
+    fs::remove_file(fixture.0.join("job.radindex")).unwrap();
 
     // Simulate a crash mid-encode: manifest has 0 chunks, while chunks.jsonl
     // holds 1 synced chunk receipt followed by a truncated partial JSON line.
@@ -401,6 +431,7 @@ fn chunk_journal_resume_adopts_valid_prefix_and_ignores_truncated_tail() {
     fs::write(fixture.0.join("job/chunks.jsonl"), journal).unwrap();
     manifest["complete"] = false.into();
     manifest["validation"] = serde_json::Value::Null;
+    manifest["index_validation"] = serde_json::Value::Null;
     manifest["chunks"] = serde_json::json!([]);
     fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
 
@@ -418,6 +449,7 @@ fn layout_worker_interruption_resumes_cleanly_to_identical_output() {
     let expected = fs::read(fixture.0.join("clean.rad")).unwrap();
 
     let output = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--coords=rdf")
         .arg("--out-of-core")
         .arg(&input)
         .arg(format!("--output={}", fixture.0.join("interrupted.rad").display()))
@@ -457,4 +489,92 @@ fn accepts_ply_float32_property_type_alias() {
             .leaves,
         32
     );
+}
+
+#[test]
+fn publication_conflicts_aliases_and_corrupted_completed_pair() {
+    let fixture = Fixture::new();
+    let input = fixture.ply(35, 1, false);
+    let rad = fixture.0.join("job.rad");
+    let index = rad.with_extension("radindex");
+    let job = fixture.0.join("job");
+    let missing_coords = Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .arg("--out-of-core")
+        .arg(&input)
+        .arg("--output")
+        .arg(&rad)
+        .arg("--job-dir")
+        .arg(&job)
+        .output()
+        .unwrap();
+    assert!(!missing_coords.status.success() && !job.exists());
+    assert!(String::from_utf8_lossy(&missing_coords.stderr).contains("--coords"));
+    fs::write(&index, b"other user's file").unwrap();
+    assert!(!fixture.convert(&input, "job", 1, 100, &[]).status.success());
+    assert!(!job.exists() && !rad.exists());
+    assert_eq!(fs::read(&index).unwrap(), b"other user's file");
+    fs::remove_file(&index).unwrap();
+    success(fixture.convert(&input, "job", 1, 100, &[]));
+    let receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(job.join("receipt.json")).unwrap()).unwrap();
+    assert_eq!(receipt["source_coordinates"], "rdf");
+    assert_eq!(receipt["index_validation"]["source_coordinates"], "rdf");
+    let expected = fs::read(&index).unwrap();
+    assert_eq!(expected[8], 7);
+    assert_eq!(expected[13], 1);
+    let original_rad = fs::read(&rad).unwrap();
+    let run = |dest: &Path, extra: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_build-lod"))
+            .arg("index")
+            .arg("--rad")
+            .arg(&rad)
+            .arg("--coords=rdf")
+            .arg("--out")
+            .arg(dest)
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let alias = fixture.0.join("alias.radindex");
+    fs::hard_link(&rad, &alias).unwrap();
+    for dest in [&rad, &alias] {
+        let result = run(dest, &["--force"]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("aliases"));
+        assert_eq!(fs::read(dest).unwrap(), original_rad);
+    }
+    assert!(!run(&index, &[]).status.success());
+    let canonical = job.join("canonical.records");
+    assert!(canonical.exists());
+    for absent in [true, false] {
+        if absent {
+            fs::remove_file(&index).unwrap();
+        } else {
+            let mut bad = expected.clone();
+            bad[90] ^= 1;
+            fs::write(&index, bad).unwrap();
+        }
+        for op in ["--resume", "--cleanup"] {
+            assert!(!fixture.operation("job", op).status.success());
+            assert!(canonical.exists());
+        }
+        success(run(&index, &["--force"]));
+        assert_eq!(fs::read(&index).unwrap(), expected);
+    }
+    assert!(!Command::new(env!("CARGO_BIN_EXE_build-lod"))
+        .args(["--resume", "--coords=rub", "--job-dir"])
+        .arg(&job)
+        .output()
+        .unwrap()
+        .status
+        .success());
+    success(fixture.operation("job", "--resume"));
+    let alt = fixture.0.join("nohash.radindex");
+    success(run(&alt, &["--skip-full-sha256"]));
+    let data = fs::read(alt).unwrap();
+    assert_eq!(data[8], 5);
+    assert_eq!(data[96..128], [0u8; 32]);
+    success(fixture.operation("job", "--cleanup"));
+    assert_eq!(fs::read(&index).unwrap(), expected);
+    assert_eq!(fs::read(&rad).unwrap(), original_rad);
 }

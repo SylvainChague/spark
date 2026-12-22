@@ -4,6 +4,7 @@ use crate::{
     },
     input::{self, SourceInfo},
     partition::{self, Bucket},
+    rad_index::{self, Coordinates, IndexValidation},
     rad_stream::{ChunkReceipt, RadStreamWriter, CHUNK_SIZE},
     records::{Record, IO_BUFFER},
     resources::{self, Guard, Measurement},
@@ -28,7 +29,7 @@ use std::{
 };
 
 const BUILD: &str = env!("SPARK_OOC_BUILD_ID");
-const SCHEMA: u32 = 2;
+const SCHEMA: u32 = 3;
 const MIN_SPLIT: u64 = 32768;
 const CHUNK_CHECKPOINT_INTERVAL: usize = 64;
 const MAX_ENCODE_WINDOW: usize = 32;
@@ -40,6 +41,9 @@ struct Manifest {
     source: SourceInfo,
     output: PathBuf,
     temporary_output: PathBuf,
+    source_coordinates: Coordinates,
+    index_output: PathBuf,
+    temporary_index_output: PathBuf,
     bucket_splats: u64,
     canonical: Option<Artifact>,
     buckets: Vec<Bucket>,
@@ -52,6 +56,7 @@ struct Manifest {
     profile: Option<ResolvedRadProfile>,
     chunks: Vec<ChunkReceipt>,
     validation: Option<Validation>,
+    index_validation: Option<IndexValidation>,
     complete: bool,
     cleaned: bool,
     timings_seconds: BTreeMap<String, f64>,
@@ -186,7 +191,7 @@ fn lock(root: &Path) -> Result<File> {
         .context("job is already locked by another converter")?;
     Ok(file)
 }
-fn absolute_new(path: &Path) -> Result<PathBuf> {
+pub(crate) fn absolute_new(path: &Path) -> Result<PathBuf> {
     ensure!(path.file_name().is_some(), "path needs a filename");
     let path = if path.is_absolute() {
         path.to_path_buf()
@@ -212,6 +217,9 @@ fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T> {
 
 /// Return None for legacy invocations; their parser and behavior are unchanged.
 pub fn dispatch(args: Vec<OsString>) -> Option<Result<()>> {
+    if args.first().is_some_and(|v| v == "index") {
+        return Some(crate::rad_index::standalone(&args[1..]));
+    }
     let recognized = [
         "--out-of-core",
         "--resume",
@@ -247,6 +255,7 @@ fn run(args: Vec<OsString>) -> Result<()> {
     let mut input = None;
     let mut output = None;
     let mut directory = None;
+    let mut coords = None;
     let mut resume = false;
     let mut cleanup = false;
     let mut max_sh = None;
@@ -278,6 +287,7 @@ fn run(args: Vec<OsString>) -> Result<()> {
             [
                 "--out-of-core",
                 "--output",
+                "--coords",
                 "--job-dir",
                 "--memory-gib",
                 "--workers",
@@ -296,6 +306,14 @@ fn run(args: Vec<OsString>) -> Result<()> {
         match key {
             "--out-of-core" => input = Some(PathBuf::from(value)),
             "--output" => output = Some(PathBuf::from(value)),
+            "--coords" => {
+                coords = Some(
+                    value
+                        .to_str()
+                        .context("invalid coordinates")?
+                        .parse::<Coordinates>()?,
+                )
+            }
             "--job-dir" => directory = Some(PathBuf::from(value)),
             "--memory-gib" => {
                 memory_gib = value.to_str().context("invalid memory budget")?.parse()?
@@ -335,7 +353,12 @@ fn run(args: Vec<OsString>) -> Result<()> {
             "not an out-of-core job directory"
         );
         let guard = lock(&root)?;
-        let manifest: Manifest = read_json(&root.join("manifest.json"))?;
+        let manifest: Manifest = read_json(&root.join("manifest.json"))
+            .context("expected a v3 job with paired RAD and index outputs; use the original converter for older jobs")?;
+        ensure!(
+            coords.is_none_or(|c| c == manifest.source_coordinates),
+            "source coordinates changed on resume"
+        );
         ensure!(
             manifest.version == SCHEMA,
             "unsupported job manifest version"
@@ -350,15 +373,30 @@ fn run(args: Vec<OsString>) -> Result<()> {
             _lock: guard,
         }
     } else {
+        let source_coordinates = coords.context("new out-of-core jobs require --coords")?;
         let source = input::probe(
             &input.context("--out-of-core requires an input PLY")?,
             max_sh,
         )?;
         let output = absolute_new(&output.context("--output is required")?)?;
         ensure!(!output.exists(), "refusing to overwrite existing output");
-        let mut temporary = output.as_os_str().to_os_string();
-        temporary.push(".spark-ooc.partial");
-        let temporary_output = PathBuf::from(temporary);
+        let index_output = output.with_extension("radindex");
+        ensure!(
+            output
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rad")),
+            "expected a .rad output"
+        );
+        let temporary_output = partial_path(&output);
+        let temporary_index_output = partial_path(&index_output);
+        for path in [&index_output, &temporary_index_output] {
+            storage::reject_links(path)?;
+            ensure!(
+                !path.try_exists()?,
+                "refusing to overwrite existing index or temporary: {}",
+                path.display()
+            );
+        }
         ensure!(
             !temporary_output.exists(),
             "adjacent output temporary already exists"
@@ -382,6 +420,9 @@ fn run(args: Vec<OsString>) -> Result<()> {
                 source,
                 output,
                 temporary_output,
+                source_coordinates,
+                index_output,
+                temporary_index_output,
                 bucket_splats,
                 canonical: None,
                 buckets: Vec::new(),
@@ -394,6 +435,7 @@ fn run(args: Vec<OsString>) -> Result<()> {
                 profile: None,
                 chunks: Vec::new(),
                 validation: None,
+                index_validation: None,
                 complete: false,
                 cleaned: false,
                 timings_seconds: BTreeMap::new(),
@@ -404,38 +446,44 @@ fn run(args: Vec<OsString>) -> Result<()> {
             },
         }
     };
+    let m = &job.manifest;
+    ensure!(
+        m.index_output == m.output.with_extension("radindex")
+            && m.output
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rad"))
+            && m.temporary_index_output == partial_path(&m.index_output)
+            && m.validation.is_some() == m.index_validation.is_some(),
+        "inconsistent RAD and index paths or receipts"
+    );
+    for p in [
+        &m.output,
+        &m.index_output,
+        &m.temporary_output,
+        &m.temporary_index_output,
+    ] {
+        storage::reject_links(p)?;
+        ensure!(p != Path::new(&m.source.path), "output aliases source");
+    }
+    ensure!(
+        job.manifest.output.is_absolute()
+            && job.manifest.temporary_output == partial_path(&job.manifest.output),
+        "invalid job output paths"
+    );
     if cleanup {
         return clean(&mut job);
     }
-    let mut expected_temporary = job.manifest.output.as_os_str().to_os_string();
-    expected_temporary.push(".spark-ooc.partial");
-    ensure!(
-        job.manifest.output.is_absolute()
-            && job.manifest.temporary_output == PathBuf::from(expected_temporary),
-        "invalid job output paths"
-    );
-    ensure!(
-        job.manifest.output != Path::new(&job.manifest.source.path),
-        "output aliases source"
-    );
     if job.manifest.complete {
         verify_final(&job)?;
         storage::atomic_json(&job.root.join("receipt.json"), &job.manifest)?;
-        if job.manifest.temporary_output.exists() {
-            storage::reject_links(&job.manifest.temporary_output)?;
-            ensure!(
-                storage::sha256_file(&job.manifest.temporary_output)?
-                    == job.manifest.validation.as_ref().unwrap().sha256,
-                "unexpected temporary output after publication"
-            );
-            fs::remove_file(&job.manifest.temporary_output)?;
-        }
+        remove_verified_temporaries(&job.manifest)?;
         println!("Job is complete: {}", job.manifest.output.display());
         return Ok(());
     }
     ensure!(!job.manifest.cleaned, "cannot resume a cleaned job");
     ensure!(
-        job.manifest.validation.is_some() || !job.manifest.output.exists(),
+        job.manifest.validation.is_some()
+            || (!job.manifest.output.try_exists()? && !job.manifest.index_output.try_exists()?),
         "requested output appeared before publication"
     );
     let guard = Guard::coordinator(memory_gib)?;
@@ -585,23 +633,43 @@ fn convert(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()> {
             .insert("encode".into(), started.elapsed().as_secs_f64());
         eprintln!("Validating complete temporary RAD");
         let started = Instant::now();
-        let validation = validate::file(&job.manifest.temporary_output)?;
+        // The uncommitted partial has a dedicated job-owned name. Never
+        // truncate an existing file in place (it could be a hard link).
+        let tmp = &job.manifest.temporary_index_output;
+        storage::reject_links(tmp)?;
+        if tmp.try_exists()? {
+            fs::remove_file(tmp)?;
+        }
+        let (validation, index) = validate::file_with_index(
+            &job.manifest.temporary_output,
+            tmp,
+            job.manifest.source_coordinates,
+            true,
+        )?;
         ensure!(
             validation.count == assembly.count
                 && validation.leaves == job.manifest.canonical.as_ref().unwrap().count,
             "final graph leaf coverage mismatch"
         );
         job.manifest.validation = Some(validation);
+        job.manifest.index_validation = Some(index);
         job.manifest
             .timings_seconds
             .insert("validate".into(), started.elapsed().as_secs_f64());
         job.measure_scratch()?;
         job.save()?;
     }
-    if job.manifest.output.exists() {
-        verify_final(job)?;
+    crate::faults::checkpoint("index-receipt");
+    let m = &job.manifest;
+    if m.output.try_exists()? {
+        verify_rad(job)?;
     } else {
-        let receipt = job.manifest.validation.as_ref().unwrap();
+        ensure!(
+            !m.index_output.try_exists()?,
+            "index appeared before RAD publication"
+        );
+        verify_index(m, &m.temporary_index_output)?;
+        let receipt = m.validation.as_ref().unwrap();
         ensure!(
             storage::sha256_file(&job.manifest.temporary_output)? == receipt.sha256,
             "validated temporary output changed"
@@ -612,15 +680,19 @@ fn convert(job: &mut Job, concurrency: usize, guard: &Guard) -> Result<()> {
         storage::commit_new(&job.manifest.temporary_output, &job.manifest.output)
             .context("cannot publish output without overwriting")?;
     }
+    crate::faults::checkpoint("publish-rad");
+    if !m.index_output.try_exists()? {
+        verify_index(m, &m.temporary_index_output)?;
+        storage::commit_new(&m.temporary_index_output, &m.index_output)
+            .context("cannot publish index without overwriting")?;
+    }
+    verify_index(m, &m.index_output)?;
+    crate::faults::checkpoint("publish-index");
     job.manifest.complete = true;
     job.save()?;
     crate::faults::checkpoint("publish-manifest");
     storage::atomic_json(&job.root.join("receipt.json"), &job.manifest)?;
-    // Both names refer to the verified file; remove only this job's temporary name.
-    if job.manifest.temporary_output.exists() {
-        storage::reject_links(&job.manifest.temporary_output)?;
-        fs::remove_file(&job.manifest.temporary_output)?;
-    }
+    remove_verified_temporaries(&job.manifest)?;
     Ok(())
 }
 
@@ -1428,7 +1500,57 @@ fn ordered_window<T: Send, R: Send>(
             .collect()
     })
 }
+fn partial_path(path: &Path) -> PathBuf {
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(".spark-ooc.partial");
+    PathBuf::from(tmp)
+}
+fn verify_index(m: &Manifest, path: &Path) -> Result<()> {
+    let receipt = m
+        .index_validation
+        .as_ref()
+        .context("missing index receipt")?;
+    ensure!(
+        receipt.source_coordinates == m.source_coordinates,
+        "index coordinates differ from job"
+    );
+    rad_index::verify(
+        path,
+        m.validation.as_ref().context("missing RAD receipt")?,
+        receipt,
+        true,
+    )
+}
+fn remove_verified_temporaries(m: &Manifest) -> Result<()> {
+    let rad = m.temporary_output.try_exists()?;
+    let index = m.temporary_index_output.try_exists()?;
+    if rad {
+        storage::reject_links(&m.temporary_output)?;
+        ensure!(
+            storage::sha256_file(&m.temporary_output)?
+                == m.validation
+                    .as_ref()
+                    .context("missing final receipt")?
+                    .sha256,
+            "unexpected temporary output after publication"
+        );
+    }
+    if index {
+        verify_index(m, &m.temporary_index_output)?;
+    }
+    if rad {
+        fs::remove_file(&m.temporary_output)?;
+    }
+    if index {
+        fs::remove_file(&m.temporary_index_output)?;
+    }
+    Ok(())
+}
 fn verify_final(job: &Job) -> Result<()> {
+    verify_index(&job.manifest, &job.manifest.index_output)?;
+    verify_rad(job)
+}
+fn verify_rad(job: &Job) -> Result<()> {
     storage::reject_links(&job.manifest.output)?;
     let expected = job
         .manifest
@@ -1440,7 +1562,9 @@ fn verify_final(job: &Job) -> Result<()> {
         actual.sha256 == expected.sha256
             && actual.count == expected.count
             && actual.bytes == expected.bytes
-            && actual.leaves == expected.leaves,
+            && actual.leaves == expected.leaves
+            && actual.rad_header_bytes == expected.rad_header_bytes
+            && actual.rad_header_sha256 == expected.rad_header_sha256,
         "final output differs from receipt"
     );
     Ok(())
@@ -1448,6 +1572,10 @@ fn verify_final(job: &Job) -> Result<()> {
 fn clean(job: &mut Job) -> Result<()> {
     ensure!(job.manifest.complete, "cleanup requires a completed job");
     verify_final(job)?;
+    // A crash can leave a complete manifest just before receipt.json is written.
+    if !job.root.join("receipt.json").try_exists()? {
+        storage::atomic_json(&job.root.join("receipt.json"), &job.manifest)?;
+    }
     // Resolve every path before the first removal; never traverse links or
     // recurse into directories. Unknown files, source, final output and receipts stay.
     let paths: Vec<_> = job
@@ -1458,10 +1586,13 @@ fn clean(job: &mut Job) -> Result<()> {
         .collect::<Result<_>>()?;
     for path in &paths {
         ensure!(
-            path != &job.manifest.output && path != Path::new(&job.manifest.source.path),
+            path != &job.manifest.output
+                && path != &job.manifest.index_output
+                && path != Path::new(&job.manifest.source.path),
             "scratch aliases preserved input/output"
         );
     }
+    remove_verified_temporaries(&job.manifest)?;
     for path in paths {
         if path.exists() {
             ensure!(path.is_file(), "unexpected scratch directory");
